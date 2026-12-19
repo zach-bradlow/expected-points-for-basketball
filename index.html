@@ -1,0 +1,2424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expected Points (EP) for Basketball · EP Dashboard</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --secondary: #f1f5f9;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-dark: #1d4ed8;
+    --emerald: #059669;
+    --rose: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 18px 22px 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .hero-main { max-width: 780px; }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .lead {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--ink);
+    font-size: 12.2px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-link:hover { background: #e2e8f0; border-color: #cbd5e1; }
+  .btn-link.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .btn-link.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 500px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-lbl { font-size: 11.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+  .kpi-sub { font-size: 11px; color: var(--subtle); margin-top: 2px; }
+
+  .nav-shell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 10px;
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.2px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+  }
+  .tab:hover { border-color: #94a3b8; }
+  .tab.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+  }
+  .tab .badge {
+    font-size: 10.2px;
+    font-weight: 750;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: inherit;
+  }
+  .tab.active .badge { background: rgba(255, 255, 255, 0.22); }
+
+  .panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .panel.active { display: block; }
+  .panel-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    background: var(--secondary);
+    border-bottom: 1px solid var(--border);
+    font-size: 12.2px;
+    color: var(--muted);
+  }
+  .panel-bar strong { color: var(--ink); }
+
+  .gallery { padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+  .sync-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .sync-grid { grid-template-columns: 1fr; } }
+
+  .fig-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #ffffff; }
+  .fig-card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 750; color: var(--ink); }
+  .fig-card p { margin: 0 0 12px; font-size: 12.6px; color: var(--muted); line-height: 1.45; }
+  .fig-card img, .fig-card video {
+    display: block; width: 100%; height: auto; border-radius: 8px;
+    border: 1px solid var(--border); background: #ffffff;
+  }
+
+  .clips-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 860px) { .clips-row { grid-template-columns: 1fr; } }
+  .clip-box {
+    border: 1px solid var(--border); border-radius: 9px; padding: 12px;
+    background: var(--bg); display: flex; flex-direction: column; gap: 8px;
+  }
+  .clip-box video { width: 100%; border-radius: 6px; border: 1px solid var(--border); background: #ffffff; }
+  .clip-title { font-size: 12.8px; font-weight: 750; color: var(--ink); }
+  .clip-sub { font-size: 11.4px; color: var(--subtle); line-height: 1.4; }
+
+  .local-note {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 9px;
+    padding: 12px 14px; font-size: 12.4px; color: #1e3a8a; line-height: 1.48;
+  }
+  .local-note code { background: #dbeafe; padding: 1px 5px; border-radius: 4px; font-size: 11.6px; }
+
+  /* Interactive Leaderboards Styles */
+  .lb-shell { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 13px; }
+  .metric-groups { display: flex; flex-direction: column; gap: 8px; }
+  .mg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .mg-lbl {
+    font-size: 10.6px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--subtle); min-width: 126px;
+  }
+  .mpill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11.6px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.13s ease;
+  }
+  .mpill:hover { border-color: #94a3b8; background: var(--secondary); }
+  .mpill.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 11px 13px;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .f-group { display: flex; flex-direction: column; gap: 3px; }
+  .f-group label { font-size: 10.6px; font-weight: 750; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.04em; }
+  .f-group select, .f-group input {
+    height: 33px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 12.1px;
+    font-weight: 550;
+    font-family: inherit;
+  }
+  .f-group input[type="number"] { width: 84px; }
+  .f-group input[type="search"] { width: 185px; }
+  .f-spacer { flex: 1; }
+
+  .metric-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 13px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    font-size: 12.2px;
+    color: var(--muted);
+  }
+  .metric-meta strong { color: var(--ink); }
+  .formula-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.2px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .tbl-wrap {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+    background: #ffffff;
+  }
+  table.lb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.8px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.lb-table > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f1f5f9;
+    color: var(--muted);
+    font-size: 10.2px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  table.lb-table > thead > tr > th.left { text-align: left; }
+  table.lb-table > thead > tr > th:hover { color: var(--ink); background: #e2e8f0; }
+  table.lb-table > thead > tr > th.sorted { color: var(--accent); }
+  table.lb-table > tbody > tr.data-row { cursor: pointer; transition: background 0.12s ease; }
+  table.lb-table > tbody > tr.data-row:hover { background: #f8fafc; }
+  table.lb-table > tbody > tr.data-row.expanded { background: #eff6ff; }
+  table.lb-table > tbody > tr.data-row > td {
+    padding: 7px 6px;
+    border-bottom: 1px solid #f1f5f9;
+    text-align: right;
+    white-space: nowrap;
+  }
+  table.lb-table > tbody > tr.data-row > td.left { text-align: left; }
+  .rank-cell { width: 28px; color: var(--subtle); font-weight: 700; text-align: center !important; }
+  .chev { display: inline-block; width: 13px; color: var(--subtle); font-size: 10px; transition: transform 0.14s ease; }
+  .expanded .chev { transform: rotate(90deg); color: var(--accent); }
+  .name-cell { font-weight: 700; color: var(--ink); }
+  .team-cell { color: var(--muted); font-size: 11.2px; }
+  .pos { color: var(--emerald); font-weight: 750; }
+  .neg { color: var(--rose); font-weight: 700; }
+  .bar-cell { position: relative; min-width: 84px; }
+  .bar-track {
+    display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; width: 100%;
+  }
+  .bar-bg {
+    display: block; width: 34px; height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; flex-shrink: 0;
+  }
+  .bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+  .bar-fill.good { background: var(--emerald); }
+  .empty-row { text-align: center !important; padding: 28px !important; color: var(--subtle); font-weight: 600; }
+
+  /* Expandable Play Log Drawer */
+  tr.drawer-row > td {
+    padding: 0 !important;
+    background: #f8fafc;
+    border-bottom: 2px solid var(--border);
+    white-space: normal;
+    text-align: left;
+  }
+  .drawer-box { padding: 10px 12px 12px; }
+  .drawer-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .drawer-title { font-size: 12px; font-weight: 750; color: var(--ink); }
+  .drawer-sub { font-size: 11px; color: var(--subtle); margin-left: 6px; font-weight: 600; }
+  .drawer-sorts { display: inline-flex; gap: 4px; }
+  .dsort {
+    appearance: none; border: 1px solid var(--border); background: #ffffff; color: var(--muted);
+    border-radius: 6px; padding: 3px 7px; font-size: 10.6px; font-weight: 700; cursor: pointer;
+  }
+  .dsort.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .play-scroll {
+    max-height: 280px; overflow-y: auto; border: 1px solid var(--border);
+    border-radius: 8px; background: #ffffff;
+  }
+  table.play-table {
+    width: 100%; border-collapse: collapse; font-size: 11.2px; font-variant-numeric: tabular-nums;
+  }
+  table.play-table th {
+    position: sticky; top: 0; background: #f1f5f9; color: var(--subtle);
+    font-size: 9.8px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 6px 7px; border-bottom: 1px solid var(--border); text-align: left !important; white-space: nowrap;
+  }
+  table.play-table th.r, table.play-table td.r { text-align: right !important; white-space: nowrap; }
+  table.play-table td {
+    padding: 6px 7px; border-bottom: 1px solid #f1f5f9; color: var(--ink);
+    text-align: left !important; white-space: normal;
+  }
+  table.play-table td.nw { white-space: nowrap; }
+  table.play-table tbody tr.play-click { cursor: pointer; transition: background 0.12s ease; }
+  table.play-table tbody tr.play-click:hover { background: #eff6ff; }
+  .play-open-chip {
+    display: inline-block; margin-left: 5px; font-size: 9.6px; font-weight: 750;
+    color: var(--accent); opacity: 0.85;
+  }
+
+  /* Interactive Dual-Canvas Figure 1 + Figure 2 Viewer */
+  .viz-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .viz-grid { grid-template-columns: 1fr; } }
+  .viz-card {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 13px; background: var(--card);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .viz-card-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .viz-card-head h3 { margin: 0; font-size: 13.4px; font-weight: 800; color: var(--ink); }
+  .viz-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--subtle); }
+  .viz-card canvas {
+    display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border);
+    background: #ffffff;
+  }
+  #court { max-width: 540px; margin: 0 auto; aspect-ratio: 540 / 486; }
+  #stack { aspect-ratio: 640 / 212; cursor: pointer; margin-bottom: 10px; }
+  .court-legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 8px; font-size: 10.8px; color: var(--muted);
+  }
+  .cbar-wrap { display: inline-flex; align-items: center; gap: 6px; }
+  .cbar {
+    display: inline-block; width: 120px; height: 8px; border-radius: 999px;
+    border: 1px solid var(--border);
+    background: linear-gradient(90deg, #faf8f4 0%, #c2c8d1 15%, #f2b0b0 30%, #ec4b4b 44%, #f7b925 56%, #21cd7e 72%, #037953 100%);
+  }
+  .ctrl-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+    padding: 10px 13px; background: var(--secondary); border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .ctrl-bar input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--accent); cursor: pointer; }
+  .spd-grp { display: inline-flex; gap: 4px; }
+  .spd-btn {
+    appearance: none; border: 1px solid var(--border); background: #ffffff; color: var(--muted);
+    border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .spd-btn.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+  .tog-lbl {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11.4px; font-weight: 650;
+    color: var(--ink); cursor: pointer; user-select: none;
+  }
+  .tog-lbl input { accent-color: var(--accent); cursor: pointer; }
+  .pe-loading {
+    display: none; padding: 14px 16px; border-radius: 9px; background: #eff6ff;
+    border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12.4px; font-weight: 650;
+  }
+  .pe-loading.show { display: block; }
+  tr.avg-row {
+    background: #eff6ff !important; font-weight: 800; border-top: 2px solid #93c5fd;
+    cursor: default !important;
+  }
+  tr.avg-row td { color: #1e3a8a !important; font-weight: 750; }
+  .pe-shell { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .pe-ctx-bar {
+    display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 9px; padding: 9px 13px;
+    font-size: 12.2px; color: #1e3a8a;
+  }
+  .pe-ctx-bar.show { display: flex; }
+  .pe-head {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .pe-title { margin: 0 0 3px; font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: -0.015em; }
+  .pe-sub { font-size: 12.4px; color: var(--muted); }
+  .pe-nav-btns { display: inline-flex; gap: 6px; align-items: center; }
+  .pe-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .pe-grid { grid-template-columns: 1fr; } }
+  .scrub-bar {
+    display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .scrub-bar input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+  .scrub-readout { font-size: 11.8px; font-weight: 750; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .p5-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .p5-row.tot { background: var(--secondary); font-weight: 800; border-top: 1px solid var(--border); }
+  .cv-table { width: 100%; border-collapse: collapse; font-size: 12.4px; font-variant-numeric: tabular-nums; }
+  .cv-table th {
+    background: var(--secondary); color: var(--subtle); font-size: 10.6px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 11px;
+    border-bottom: 1px solid var(--border); text-align: left;
+  }
+  .cv-table td { padding: 8px 11px; border-bottom: 1px solid #f1f5f9; color: var(--ink); }
+  .cv-table tr:last-child td { border-bottom: 0; }
+  .pe-stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  }
+  @media (max-width: 680px) { .pe-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mstat {
+    background: var(--secondary); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 11px;
+  }
+  .mstat-v { font-size: 15.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .mstat-l { font-size: 10.2px; font-weight: 700; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 1px; }
+  .svg-box {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px 10px; background: var(--card);
+  }
+  .svg-lbl { font-size: 11.4px; font-weight: 750; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .p5-card {
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card);
+  }
+  .p5-row {
+    display: grid; grid-template-columns: 1.55fr 1fr 48px 54px 58px; gap: 6px; align-items: center;
+    padding: 7px 10px; border-bottom: 1px solid #f1f5f9; font-size: 11.5px; font-variant-numeric: tabular-nums;
+  }
+  .p5-row.hdr {
+    background: var(--secondary); font-size: 9.8px; font-weight: 800; color: var(--subtle);
+    text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border);
+  }
+  .p5-row:last-child { border-bottom: 0; }
+  .p5-row.bh { background: rgba(234, 88, 12, 0.08); }
+  .p5-bar-bg { display: block; width: 100%; height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .p5-bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+  .cmd-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--secondary); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 12px; font-size: 11.6px;
+  }
+  .cmd-box code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink);
+    overflow-x: auto; white-space: nowrap;
+  }
+  table.play-table tr:last-child td { border-bottom: 0; }
+  .tag-pill {
+    display: inline-block; padding: 1.5px 6px; border-radius: 999px;
+    font-size: 10.4px; font-weight: 700; background: #e2e8f0; color: var(--ink);
+  }
+  .tag-pill.mk { background: #d1fae5; color: #065f46; }
+  .tag-pill.ms { background: #fee2e2; color: #991b1b; }
+
+  footer { text-align: center; font-size: 11.8px; color: var(--subtle); padding-top: 4px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="hero-main">
+      <div class="eyebrow">SkillCorner × PySport Analytics Cup 2.0 · Basketball</div>
+      <h1>Expected Points (EP) for Basketball · EP Dashboard</h1>
+      <p class="lead">
+        Live, player-specific expected points at every spot on the half-court from 10 Liga ACB 2025-26 games (829,704 live 5v5 frames at 25 fps with 3D ball tracking) and 293 season games. Watch interactive frontcourt plays in Visualization, filter Leaderboards, and check out-of-fold Calibration.
+      </p>
+    </div>
+    <div class="hero-links">
+      <button class="btn-link" type="button" onclick="activateTab('plays')">Visualization</button>
+      <button class="btn-link" type="button" onclick="activateTab('leaderboards')">Leaderboards</button>
+      <a class="btn-link primary" href="https://github.com/zach-bradlow/expected-points-for-basketball" target="_blank" rel="noopener">GitHub Repository ↗</a>
+    </div>
+  </header>
+
+  <nav class="nav-shell" aria-label="Dashboard Sections">
+    <div class="tabs" role="tablist">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="plays">
+        1. Visualization <span class="badge" id="badge-play-count">1,840 Plays</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="leaderboards">
+        2. Leaderboards <span class="badge">15 Views</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="calibration">
+        3. Calibration &amp; Validation <span class="badge">LOGO-CV</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Panel 1: Interactive Figure 1 + Figure 2 Live Court Visualization (ALL 1,906 Plays!) -->
+  <section class="panel active" id="panel-plays">
+    <div class="panel-bar">
+      <span><strong>Interactive Half-Court Replay (<span id="bar-play-count">All Playable Plays</span>):</strong> Select any play across all 10 games or click any play inside Leaderboards for live Figure 1 + Figure 2 tracking replay.</span>
+      <button class="btn-link" type="button" id="pe-featured-btn">Featured Real Madrid Q1 Dunk</button>
+    </div>
+    <div class="pe-shell">
+      <div class="pe-ctx-bar" id="pe-ctx-bar">
+        <span id="pe-ctx-text"></span>
+        <button class="btn-link" type="button" id="pe-back-lb" style="padding:4px 10px;font-size:11.6px;">← Back to Leaderboards</button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="f-group">
+          <label for="pe-game">Game</label>
+          <select id="pe-game"><option value="all">All 10 Games</option></select>
+        </div>
+        <div class="f-group">
+          <label for="pe-team">Offense</label>
+          <select id="pe-team"><option value="all">All 17 Teams</option></select>
+        </div>
+        <div class="f-group">
+          <label for="pe-type">Play Filter</label>
+          <select id="pe-type">
+            <option value="all">All Plays</option>
+            <option value="Direct PnR">Direct PnR</option>
+            <option value="Drives">Drives</option>
+            <option value="Post-Ups">Post-Ups</option>
+            <option value="Off-Ball Screens">Off-Ball Screens</option>
+            <option value="Handoffs">Handoffs</option>
+            <option value="Isolations">Isolations</option>
+            <option value="made3">Made 3PT</option>
+            <option value="made2">Made 2PT</option>
+          </select>
+        </div>
+        <div class="f-group" style="flex:1;min-width:260px;">
+          <label for="pe-select" id="pe-select-lbl">Select Play</label>
+          <select id="pe-select" style="width:100%;"></select>
+        </div>
+        <div class="f-group">
+          <label>&nbsp;</label>
+          <div class="pe-nav-btns">
+            <button class="btn-link" type="button" id="pe-prev" style="height:33px;padding:0 10px;">◀ Prev</button>
+            <button class="btn-link" type="button" id="pe-next" style="height:33px;padding:0 10px;">Next ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pe-head">
+        <div>
+          <h2 class="pe-title" id="pe-title">Real Madrid vs. Tenerife</h2>
+          <div class="pe-sub" id="pe-sub"></div>
+        </div>
+      </div>
+
+      <div class="pe-loading" id="pe-loading">Loading tracking replay bundle for this game...</div>
+
+      <div class="ctrl-bar">
+        <button class="btn-link primary" type="button" id="pe-play-btn" style="padding:5px 13px;font-size:11.8px;">▶ Play</button>
+        <div class="spd-grp" aria-label="Playback Speed">
+          <button type="button" class="spd-btn" data-spd="0.5">0.5×</button>
+          <button type="button" class="spd-btn active" data-spd="1">1×</button>
+          <button type="button" class="spd-btn" data-spd="1.5">1.5×</button>
+        </div>
+        <input type="range" id="pe-slider" min="0" max="1000" step="1" value="0" aria-label="Scrub play timeline">
+        <span class="scrub-readout" id="pe-readout">0.0s / 0.0s · Team EP 0.00</span>
+        <label class="tog-lbl"><input type="checkbox" id="tog-autoplay"> Auto-Play Next</label>
+        <label class="tog-lbl"><input type="checkbox" id="tog-voronoi" checked> Voronoi</label>
+        <label class="tog-lbl"><input type="checkbox" id="tog-passes" checked> Pass Lanes</label>
+        <label class="tog-lbl"><input type="checkbox" id="tog-arrows" checked> Arrows</label>
+      </div>
+
+      <!-- Dual Interactive Canvas: Figure 1 (Live Half-Court EP) + Figure 2 (Stacked Team EP + Live 5-Player Scorecard) -->
+      <div class="viz-grid">
+        <div class="viz-card">
+          <div class="viz-card-head">
+            <h3>Figure 1: Live Half-Court Expected Points</h3>
+            <span class="viz-mono" id="court-meta">t = 0.0s · SC --</span>
+          </div>
+          <canvas id="court" width="540" height="486"></canvas>
+          <div class="court-legend">
+            <span class="cbar-wrap"><span>0.0</span><span class="cbar"></span><span>1.6+ EP</span></span>
+            <span>Dotted = Voronoi · Dot size = Next-Shot Prob · Dashed = Pass %</span>
+          </div>
+        </div>
+
+        <div class="viz-card">
+          <div class="viz-card-head">
+            <h3>Figure 2: Team EP &amp; 5-Player Attribution</h3>
+            <span class="viz-mono" id="stack-meta">Team EP 0.00</span>
+          </div>
+          <canvas id="stack" width="640" height="212"></canvas>
+          <div class="p5-card" id="pe-p5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel 2: Interactive Leaderboards -->
+  <section class="panel" id="panel-leaderboards">
+    <div class="panel-bar">
+      <span><strong>EP Leaderboards (10 Games, 17 Teams):</strong> Aligned 1:1 with README Validation &amp; Results. <strong>Click any row</strong> to expand plays, then <strong>click any play</strong> to watch it in Visualization.</span>
+      <button class="btn-link" type="button" id="btn-export-csv">Download Filtered CSV</button>
+    </div>
+    <div class="lb-shell">
+      <div class="metric-groups">
+        <div class="mg-row" id="pills-ind">
+          <span class="mg-lbl">Individual Offense</span>
+        </div>
+        <div class="mg-row" id="pills-team">
+          <span class="mg-lbl">Team &amp; Schemes</span>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="f-group">
+          <label for="f-game">Game</label>
+          <select id="f-game"><option value="all">All 10 Games</option></select>
+        </div>
+        <div class="f-group" id="fg-team">
+          <label for="f-team">Team</label>
+          <select id="f-team"><option value="all">All 17 Teams</option></select>
+        </div>
+        <div class="f-group" id="fg-sub" style="display:none;">
+          <label for="f-sub" id="f-sub-lbl">Breakdown</label>
+          <select id="f-sub"></select>
+        </div>
+        <div class="f-group" id="fg-min">
+          <label for="f-min" id="f-min-lbl">Min Volume</label>
+          <input id="f-min" type="number" min="0" step="1" value="10">
+        </div>
+        <div class="f-group">
+          <label for="f-search">Search</label>
+          <input id="f-search" type="search" placeholder="Player, team, coverage...">
+        </div>
+        <div class="f-spacer"></div>
+        <div class="f-group">
+          <label>&nbsp;</label>
+          <button class="btn-link" type="button" id="btn-reset-filters">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="metric-meta" id="metric-meta"></div>
+
+      <div class="tbl-wrap">
+        <table class="lb-table" id="lb-table">
+          <thead><tr id="lb-head"></tr></thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel 3: Calibration & Validation -->
+  <section class="panel" id="panel-calibration">
+    <div class="panel-bar">
+      <span><strong>Out-of-Fold Calibration &amp; Model Validation:</strong> Strict 10-fold leave-one-game-out CV across 1,315 shots, 3,100 passes, and 1,343 pre-shot frames.</span>
+    </div>
+    <div class="gallery">
+      <div class="fig-card">
+        <h3>Out-of-Fold Shot Calibration Reliability Curve &amp; Baseline Ablation</h3>
+        <p id="cal-desc">10-fold leave-one-game-out reliability curve and component log-loss ablation comparing league average, priors-only, defense-only, full Voronoi EP, and SkillCorner release-only shotQuality.</p>
+        <img src="outputs/fig_calibration_reliability.png" alt="Out-of-fold shot calibration reliability diagram and baseline ablation" loading="lazy">
+      </div>
+      <div class="fig-card">
+        <h3>Component Leave-One-Game-Out Validation Summary</h3>
+        <p>Every model component is validated out-of-game against baselines (full details in <code>submission.ipynb</code>).</p>
+        <div class="tbl-wrap">
+          <table class="cv-table">
+            <thead>
+              <tr><th>Model Component</th><th>Sample</th><th>EP Model</th><th>Baselines</th></tr>
+            </thead>
+            <tbody id="cv-tbody">
+              <tr><td><strong>Shot-Make Model (with Local Voronoi Space)</strong></td><td>1,315 shots</td><td>0.6359 LogLoss · 0.2233 Brier · 0.024 ECE</td><td>0.6901 league avg · 0.6481 priors · 0.6405 defense-only</td></tr>
+              <tr><td><strong>Scoring Calibration (Expected vs. Actual)</strong></td><td>1,315 shots</td><td>1,366.8 vs. 1,367.0 pts (slope 0.985)</td><td>SkillCorner shotQuality: 0.050 ECE (0.613 LogLoss, release-only)</td></tr>
+              <tr><td><strong>Next-Shot Probability (with Half-Court Voronoi)</strong></td><td>1,343 pre-shot frames (1,243 possessions)</td><td>1.105 NLL · 59.3% Top-1</td><td>1.257 ball-handler only · 1.609 uniform</td></tr>
+              <tr><td><strong>Pass Completion Model</strong></td><td>3,100 passes</td><td>0.792 AUC</td><td>0.656 distance-only</td></tr>
+              <tr><td><strong>Speed-Adjusted Closeout Arrival</strong></td><td>1,184 checkpoints (10 games)</td><td>1.556 ft RMSE (fold-local LOGO-CV)</td><td>1.562 ft uniform · 8.02 ft static</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Data: Derived/downsampled model outputs built from SkillCorner Liga ACB 2025-26 open tracking &amp; season aggregates (Copyright &copy; 2026 SkillCorner, <a href="https://skillcorner.com" target="_blank" rel="noopener" style="color:inherit;">skillcorner.com</a>, MIT License) · Code: MIT License · Expected Points (EP) for Basketball
+  </footer>
+</div>
+
+<script src="outputs/leaderboards_data.js"></script>
+<script>
+const VALID_TABS = new Set(["plays", "leaderboards", "calibration"]);
+const P5_COLORS = ["#2563eb", "#059669", "#d97706", "#7c3aed", "#dc2626"];
+
+function activateTab(tabId, updateHash = true) {
+  if (tabId === "walkthrough") tabId = "plays";
+  if (!VALID_TABS.has(tabId)) tabId = "plays";
+  if (tabId !== "plays") stopPlayTimer();
+  document.querySelectorAll(".tab").forEach((btn) => {
+    const on = btn.dataset.tab === tabId;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  document.querySelectorAll(".panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `panel-${tabId}`);
+  });
+  if (updateHash) {
+    const targetHash = tabId === "plays" && peState.currentCid ? `#play=${encodeURIComponent(peState.currentCid)}` : `#${tabId}`;
+    if (location.hash !== targetHash) history.replaceState(null, "", targetHash);
+  }
+}
+
+document.querySelectorAll(".tab").forEach((btn) => {
+  btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+});
+
+const METRICS = [
+  {
+    id: "shot_selection", group: "ind", label: "Shot Selection",
+    formula: "EP_release", desc: "Mean shot quality at release (FIBA FGA; excludes fouled misses & free throws).",
+    source: "shooters", minLabel: "Min FGA", defaultMin: 10, minStep: 1, supportsTeam: true,
+    defaultSort: "mean_ep", defaultDir: -1, primaryKey: "mean_ep", scoreLabel: "EP at Release", scoreFmt: fmt2, signedScore: false,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const fga = sum(g, "fga"), fgm = sum(g, "fgm"), pts = sum(g, "pts"), sep = sum(g, "sum_ep");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: fga, fgm, efg_pct: fga > 0 ? 100 * pts / (2 * fga) : 0, pts, mean_ep: sep / fga };
+    }),
+    cols: [
+      { k: "name", lbl: "Player", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "fgm", lbl: "FGM", fmt: fmtInt },
+      { k: "vol", lbl: "FGA", fmt: fmtInt },
+      { k: "efg_pct", lbl: "eFG%", fmt: fmtPct },
+      { k: "pts", lbl: "FG Pts", fmt: fmtInt },
+      { k: "mean_ep", lbl: "EP / Shot", fmt: fmt2, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.shots || [])
+      .filter((e) => e[3] === row.pid && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[4], res: e[5], score: e[6], cid: e[8] || "" })),
+  },
+  {
+    id: "poe", group: "ind", label: "Shot-Making",
+    formula: "Pts - EP_release", desc: "Field-goal points above expected per shot (FIBA FGA; excludes fouled misses & free throws).",
+    source: "shooters", minLabel: "Min FGA", defaultMin: 10, minStep: 1, supportsTeam: true,
+    defaultSort: "poe_shot", defaultDir: -1, primaryKey: "poe_shot", scoreLabel: "Pts - EP", scoreFmt: fmtSigned2, signedScore: true,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const fga = sum(g, "fga"), fgm = sum(g, "fgm"), pts = sum(g, "pts"), sep = sum(g, "sum_ep"), spoe = sum(g, "sum_poe");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: fga, fgm, efg_pct: fga > 0 ? 100 * pts / (2 * fga) : 0, pts, exp_pts: sep, poe_shot: spoe / fga };
+    }),
+    cols: [
+      { k: "name", lbl: "Player", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "fgm", lbl: "FGM", fmt: fmtInt },
+      { k: "vol", lbl: "FGA", fmt: fmtInt },
+      { k: "efg_pct", lbl: "eFG%", fmt: fmtPct },
+      { k: "pts", lbl: "FG Pts", fmt: fmtInt },
+      { k: "exp_pts", lbl: "Exp Pts", fmt: fmt1 },
+      { k: "poe_shot", lbl: "Pts - EP / Shot", fmt: fmtSigned2, signed: true, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.shots || [])
+      .filter((e) => e[3] === row.pid && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: `${e[4]} · EP ${Number(e[6]).toFixed(2)}`, res: e[5], score: e[7], cid: e[8] || "" })),
+  },
+  {
+    id: "self_creation", group: "ind", label: "Self Shot Creation",
+    formula: "EP_peak - EP_catch", desc: "Individual EP gained holding the ball (frontcourt touches >= 0.4s).",
+    source: "self_creation", minLabel: "Min Touches", defaultMin: 15, minStep: 1, supportsTeam: true,
+    defaultSort: "mean_delta", defaultDir: -1, primaryKey: "mean_delta", scoreLabel: "ΔEP", scoreFmt: fmtSigned3, signedScore: true,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const n = sum(g, "n");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: n, shot_pct: 100 * sum(g, "led_shots") / n, ep_catch: sum(g, "sum_ep_catch") / n, ep_peak: sum(g, "sum_ep_peak") / n, mean_delta: sum(g, "sum_delta_ep") / n };
+    }),
+    cols: [
+      { k: "name", lbl: "Player", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "vol", lbl: "Touches", fmt: fmtInt },
+      { k: "shot_pct", lbl: "Led to Shot", fmt: fmtPct },
+      { k: "ep_catch", lbl: "EP Catch", fmt: fmt2 },
+      { k: "ep_peak", lbl: "EP Peak", fmt: fmt2 },
+      { k: "mean_delta", lbl: "Self Creation / Touch", fmt: fmtSigned3, signed: true, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.self_creation || [])
+      .filter((e) => e[3] === row.pid && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[4], res: e[5], score: e[6], cid: e[7] || "" })),
+  },
+  {
+    id: "drives", group: "ind", label: "Drive Creation",
+    formula: "ΔTeam EP_drive", desc: "Team EP gained attacking the paint from drive start to peak.",
+    source: "drives", minLabel: "Min Drives", defaultMin: 10, minStep: 1, supportsTeam: true,
+    defaultSort: "mean_tep", defaultDir: -1, primaryKey: "mean_tep", scoreLabel: "ΔTeam EP", scoreFmt: fmtSigned3, signedScore: true,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const n = sum(g, "n"), pts = sum(g, "sum_chance_pts");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: n, blowby_pct: 100 * sum(g, "blowbys") / n, pts, ppp: pts / n, mean_tep: sum(g, "sum_delta_team_ep") / n };
+    }),
+    cols: [
+      { k: "name", lbl: "Driver", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "vol", lbl: "Drives", fmt: fmtInt },
+      { k: "blowby_pct", lbl: "Blowby %", fmt: fmtPct },
+      { k: "pts", lbl: "Team Pts", fmt: fmtInt },
+      { k: "ppp", lbl: "Chance PPP", fmt: fmt2 },
+      { k: "mean_tep", lbl: "ΔTeam EP / Drive", fmt: fmtSigned3, signed: true, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.drives || [])
+      .filter((e) => e[3] === row.pid && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[4], res: e[5], score: e[6], cid: e[7] || "" })),
+  },
+  {
+    id: "pnr_handlers", group: "ind", label: "PnR Ball Handling",
+    formula: "ΔTeam EP_pnr", desc: "Team EP gained coming off a ball screen.",
+    source: "pnr_handlers", minLabel: "Min Picks", defaultMin: 15, minStep: 1, supportsTeam: true,
+    defaultSort: "mean_tep", defaultDir: -1, primaryKey: "mean_tep", scoreLabel: "ΔTeam EP", scoreFmt: fmtSigned3, signedScore: true,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const n = sum(g, "n"), pts = sum(g, "sum_chance_pts");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: n, direct_pct: 100 * sum(g, "direct_n") / n, pts, ppp: pts / n, mean_tep: sum(g, "sum_delta_team_ep") / n };
+    }),
+    cols: [
+      { k: "name", lbl: "Ball Handler", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "vol", lbl: "Picks", fmt: fmtInt },
+      { k: "direct_pct", lbl: "Direct %", fmt: fmtPct },
+      { k: "pts", lbl: "Team Pts", fmt: fmtInt },
+      { k: "ppp", lbl: "Chance PPP", fmt: fmt2 },
+      { k: "mean_tep", lbl: "ΔTeam EP / Pick", fmt: fmtSigned3, signed: true, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.pnr || [])
+      .filter((e) => e[3] === row.pid && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[6], res: e[7], score: e[8], cid: e[10] || "" })),
+  },
+  {
+    id: "onball_screens", group: "ind", label: "On-Ball Screens",
+    formula: "ΔTeam EP_pnr", desc: "Team EP created setting ball screens.",
+    source: "pnr_screeners", minLabel: "Min Picks", defaultMin: 15, minStep: 1, supportsTeam: true,
+    defaultSort: "mean_tep", defaultDir: -1, primaryKey: "mean_tep", scoreLabel: "ΔTeam EP", scoreFmt: fmtSigned3, signedScore: true,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const n = sum(g, "n"), pts = sum(g, "sum_chance_pts");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: n, direct_pct: 100 * sum(g, "direct_n") / n, pts, ppp: pts / n, mean_tep: sum(g, "sum_delta_team_ep") / n };
+    }),
+    cols: [
+      { k: "name", lbl: "Screener", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "vol", lbl: "Screens", fmt: fmtInt },
+      { k: "direct_pct", lbl: "Direct %", fmt: fmtPct },
+      { k: "pts", lbl: "Team Pts", fmt: fmtInt },
+      { k: "ppp", lbl: "Chance PPP", fmt: fmt2 },
+      { k: "mean_tep", lbl: "ΔTeam EP / Screen", fmt: fmtSigned3, signed: true, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.pnr || [])
+      .filter((e) => e[4] === row.pid && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[6], res: e[7], score: e[8], cid: e[10] || "" })),
+  },
+  {
+    id: "onball_rolls", group: "ind", label: "On-Ball Rolls",
+    formula: "ΔEP_roll", desc: "Screener EP gained rolling, popping, or spacing after setting a ball screen.",
+    source: "pnr_screeners", minLabel: "Min Picks", defaultMin: 15, minStep: 1, supportsTeam: true,
+    defaultSort: "mean_roll", defaultDir: -1, primaryKey: "mean_roll", scoreLabel: "ΔEP_roll", scoreFmt: fmtSigned3, signedScore: true,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const n = sum(g, "n"), pts = sum(g, "sum_chance_pts");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: n, pts, ppp: pts / n, mean_roll: sum(g, "sum_delta_roll") / n };
+    }),
+    cols: [
+      { k: "name", lbl: "Roller / Popper", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "vol", lbl: "Picks", fmt: fmtInt },
+      { k: "pts", lbl: "Team Pts", fmt: fmtInt },
+      { k: "ppp", lbl: "Chance PPP", fmt: fmt2 },
+      { k: "mean_roll", lbl: "On-Ball Roll ΔEP", fmt: fmtSigned3, signed: true, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.pnr || [])
+      .filter((e) => e[4] === row.pid && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[6], res: e[7], score: e[9], cid: e[10] || "" })),
+  },
+  {
+    id: "passing_value", group: "ind", label: "Passing Value",
+    formula: "EP_rec - EP_pass", desc: "Receiver EP at catch minus passer EP at release across completed passes.",
+    source: "passers", minLabel: "Min Passes", defaultMin: 20, minStep: 1, supportsTeam: true,
+    defaultSort: "mean_val", defaultDir: -1, primaryKey: "mean_val", scoreLabel: "Passing Value", scoreFmt: fmtSigned3, signedScore: true,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const p = sum(g, "passes"), nv = sum(g, "n_val");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: p, comp: sum(g, "completions"), ast: sum(g, "assists"), ast_opp: sum(g, "assist_opps"), mean_val: nv > 0 ? sum(g, "sum_val") / nv : null };
+    }),
+    cols: [
+      { k: "name", lbl: "Passer", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "vol", lbl: "Passes", fmt: fmtInt },
+      { k: "comp", lbl: "Comp", fmt: fmtInt },
+      { k: "ast", lbl: "Ast", fmt: fmtInt },
+      { k: "ast_opp", lbl: "Ast Opps", fmt: fmtInt },
+      { k: "mean_val", lbl: "Passing Value / Pass", fmt: fmtSigned3, signed: true, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.passes || [])
+      .filter((e) => e[3] === row.pid && e[6] !== null && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[4], res: e[5], score: e[6], cid: e[8] || "" })),
+  },
+  {
+    id: "passing_vision", group: "ind", label: "Passing Vision",
+    formula: "EP_rec - max_j EP_j", desc: "Release-time gap between chosen target and best open teammate (closer to 0 is better).",
+    source: "passers", minLabel: "Min Passes", defaultMin: 20, minStep: 1, supportsTeam: true,
+    defaultSort: "mean_vis", defaultDir: -1, primaryKey: "mean_vis", scoreLabel: "Vision Gap", scoreFmt: fmtSigned3, signedScore: false,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const p = sum(g, "passes"), nvis = sum(g, "n_vis");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: p, ast: sum(g, "assists"), ast_opp: sum(g, "assist_opps"), opt_pct: 100 * sum(g, "opt_n") / p, mean_vis: nvis > 0 ? sum(g, "sum_vis") / nvis : null };
+    }),
+    cols: [
+      { k: "name", lbl: "Passer", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "vol", lbl: "Passes", fmt: fmtInt },
+      { k: "ast", lbl: "Ast", fmt: fmtInt },
+      { k: "ast_opp", lbl: "Ast Opps", fmt: fmtInt },
+      { k: "opt_pct", lbl: "Best-Opt %", fmt: fmtPct },
+      { k: "mean_vis", lbl: "Passing Vision Gap", fmt: fmtSigned3, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.passes || [])
+      .filter((e) => e[3] === row.pid && e[7] !== null && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[4], res: e[5], score: e[7], cid: e[8] || "" })),
+  },
+  {
+    id: "offball_pos", group: "ind", label: "Off-Ball Positioning",
+    formula: "EP_off-ball", desc: "Mean open shooting threat maintained off the ball in frontcourt play.",
+    source: "offball_positioning", minLabel: "Min Off-Ball Min", defaultMin: 1.5, minStep: 0.5, supportsTeam: true,
+    defaultSort: "mean_ep", defaultDir: -1, primaryKey: "mean_ep", scoreLabel: "Off-Ball EP", scoreFmt: fmt3, signedScore: false,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const samp = sum(g, "samples"), mins = sum(g, "minutes");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: mins, chances: sum(g, "chances"), mean_ep: sum(g, "sum_offball_ep") / samp };
+    }),
+    cols: [
+      { k: "name", lbl: "Player", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "vol", lbl: "Off-Ball Min", fmt: fmt1 },
+      { k: "chances", lbl: "Chances", fmt: fmtInt },
+      { k: "mean_ep", lbl: "Off-Ball EP", fmt: fmt3, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.offball_pos || [])
+      .filter((e) => e[3] === row.pid && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[4], res: e[5], score: e[6], cid: e[7] || "", w: e[8] || 1 })),
+  },
+  {
+    id: "offball_cuts", group: "ind", label: "Off-Ball Cuts",
+    formula: "ΔEP_cut", desc: "Individual EP gained cutting off an off-ball screen.",
+    source: "offball_cutters", minLabel: "Min Cuts", defaultMin: 10, minStep: 1, supportsTeam: true,
+    defaultSort: "mean_cut", defaultDir: -1, primaryKey: "mean_cut", scoreLabel: "ΔEP_cut", scoreFmt: fmtSigned3, signedScore: true,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const n = sum(g, "n"), pts = sum(g, "sum_chance_pts");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: n, touch_pct: 100 * sum(g, "touches") / n, pts, ppp: pts / n, mean_cut: sum(g, "sum_delta_cut") / n };
+    }),
+    cols: [
+      { k: "name", lbl: "Cutter", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "vol", lbl: "Cuts", fmt: fmtInt },
+      { k: "touch_pct", lbl: "Touch %", fmt: fmtPct },
+      { k: "pts", lbl: "Team Pts", fmt: fmtInt },
+      { k: "ppp", lbl: "Chance PPP", fmt: fmt2 },
+      { k: "mean_cut", lbl: "Cutter ΔEP / Cut", fmt: fmtSigned3, signed: true, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.offball_screens || [])
+      .filter((e) => e[3] === row.pid && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[6], res: e[7], score: e[8], cid: e[11] || "" })),
+  },
+  {
+    id: "offball_screens", group: "ind", label: "Off-Ball Screens",
+    formula: "ΔTeam EP_obs", desc: "Team EP gained setting off-ball screens.",
+    source: "offball_screeners", minLabel: "Min Screens", defaultMin: 10, minStep: 1, supportsTeam: true,
+    defaultSort: "mean_tep", defaultDir: -1, primaryKey: "mean_tep", scoreLabel: "ΔTeam EP", scoreFmt: fmtSigned3, signedScore: true,
+    aggregate: (rows) => groupBy(rows, (r) => r.player_id, (g) => {
+      const n = sum(g, "n"), pts = sum(g, "sum_chance_pts");
+      return { key: String(g[0].player_id), pid: g[0].player_id, name: g[0].player_name, team: g[0].team, vol: n, pts, ppp: pts / n, mean_tep: sum(g, "sum_delta_team_ep") / n };
+    }),
+    cols: [
+      { k: "name", lbl: "Screener", left: true },
+      { k: "team", lbl: "Team", left: true, team: true },
+      { k: "vol", lbl: "Screens", fmt: fmtInt },
+      { k: "pts", lbl: "Team Pts", fmt: fmtInt },
+      { k: "ppp", lbl: "Chance PPP", fmt: fmt2 },
+      { k: "mean_tep", lbl: "ΔTeam EP / Screen", fmt: fmtSigned3, signed: true, bar: true },
+    ],
+    getPlays: (data, row, gid) => (data.events.offball_screens || [])
+      .filter((e) => e[4] === row.pid && (gid === null || e[0] === gid))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[6], res: e[7], score: e[9], cid: e[11] || "" })),
+  },
+  {
+    id: "team_offense", group: "team", label: "Team Offense",
+    formula: "Team EP_end", desc: "Mean play-end Team EP created by each offense (with play-type dropdown and breakdown columns).",
+    source: "team_ratings", minLabel: "Min Plays", defaultMin: 1, minStep: 10, supportsTeam: true,
+    subLabel: "Play Type",
+    subOptions: [
+      { v: "all", lbl: "All Plays (Play-Type Columns)" },
+      { v: "Direct PnR", lbl: "Direct PnR" },
+      { v: "Drives", lbl: "Drives" },
+      { v: "Post-Ups", lbl: "Post-Ups" },
+      { v: "Off-Ball Screens", lbl: "Off-Ball Screens" },
+      { v: "Handoffs", lbl: "Handoffs" },
+      { v: "Isolations", lbl: "Isolations" },
+    ],
+    defaultSort: "off_ep", defaultDir: -1, primaryKey: "off_ep", scoreLabel: "Team EP_end", scoreFmt: fmt3, signedScore: false,
+    getCols: (sub) => sub === "all" ? [
+      { k: "name", lbl: "Team", left: true },
+      { k: "vol", lbl: "Plays", fmt: fmtInt },
+      { k: "pt_pnr", lbl: "Direct PnR", fmt: fmt3 },
+      { k: "pt_drv", lbl: "Drives", fmt: fmt3 },
+      { k: "pt_post", lbl: "Post-Ups", fmt: fmt3 },
+      { k: "pt_obs", lbl: "Off-Ball", fmt: fmt3 },
+      { k: "pt_ho", lbl: "Handoffs", fmt: fmt3 },
+      { k: "pt_iso", lbl: "Iso", fmt: fmt3 },
+      { k: "off_ep", lbl: "Team EP", fmt: fmt3, bar: true },
+    ] : [
+      { k: "name", lbl: "Team", left: true },
+      { k: "vol", lbl: "Chances", fmt: fmtInt },
+      { k: "pts", lbl: "Pts Scored", fmt: fmtInt },
+      { k: "off_ppp", lbl: "Off PPP", fmt: fmt3 },
+      { k: "off_ep", lbl: `${sub} Team EP`, fmt: fmt3, bar: true },
+    ],
+    buildRows: (data, gid, teamVal, sub) => {
+      const ptAll = (data.play_types || []).filter((r) => gid === null || r.game_id === gid);
+      const ptRaw = ptAll.filter((r) => teamVal === "all" || r.team === teamVal);
+      if (sub !== "all") {
+        const filtAll = ptAll.filter((r) => r.play_design === sub);
+        const filt = ptRaw.filter((r) => r.play_design === sub);
+        const rows = groupBy(filt, (r) => r.team, (g) => {
+          const n = sum(g, "n"), pts = sum(g, "sum_pts"), sep = sum(g, "sum_ep_end");
+          return { key: g[0].team, name: g[0].team, team: g[0].team, vol: n, pts, off_ppp: n > 0 ? pts / n : null, off_ep: n > 0 ? sep / n : null };
+        });
+        const totN = sum(filtAll, "n"), totPts = sum(filtAll, "sum_pts"), totEp = sum(filtAll, "sum_ep_end");
+        const avgRow = totN > 0 ? { isAvg: true, name: "League Average", vol: totN, pts: totPts, off_ppp: totPts / totN, off_ep: totEp / totN } : null;
+        return { rows, avgRow };
+      }
+      const trAll = (data.team_ratings || []).filter((r) => gid === null || r.game_id === gid);
+      const trRaw = trAll.filter((r) => teamVal === "all" || r.team === teamVal);
+      const ptMap = {};
+      const ptLg = {};
+      for (const r of ptAll) {
+        if (!ptLg[r.play_design]) ptLg[r.play_design] = { n: 0, ep: 0 };
+        ptLg[r.play_design].n += r.n; ptLg[r.play_design].ep += r.sum_ep_end;
+        if (teamVal === "all" || r.team === teamVal) {
+          const tk = `${r.team}||${r.play_design}`;
+          if (!ptMap[tk]) ptMap[tk] = { n: 0, ep: 0 };
+          ptMap[tk].n += r.n; ptMap[tk].ep += r.sum_ep_end;
+        }
+      }
+      const ptVal = (tm, d) => { const x = ptMap[`${tm}||${d}`]; return x && x.n > 0 ? x.ep / x.n : null; };
+      const lgVal = (d) => { const x = ptLg[d]; return x && x.n > 0 ? x.ep / x.n : null; };
+      const rows = groupBy(trRaw, (r) => r.team, (g) => {
+        const op = sum(g, "off_plays");
+        const tm = g[0].team;
+        return {
+          key: tm, name: tm, team: tm, vol: op,
+          pt_pnr: ptVal(tm, "Direct PnR"), pt_drv: ptVal(tm, "Drives"), pt_post: ptVal(tm, "Post-Ups"),
+          pt_obs: ptVal(tm, "Off-Ball Screens"), pt_ho: ptVal(tm, "Handoffs"), pt_iso: ptVal(tm, "Isolations"),
+          off_ep: op > 0 ? sum(g, "sum_ep_off") / op : null,
+        };
+      });
+      const totOp = sum(trAll, "off_plays"), totEp = sum(trAll, "sum_ep_off");
+      const avgRow = totOp > 0 ? {
+        isAvg: true, name: "League Average", vol: totOp,
+        pt_pnr: lgVal("Direct PnR"), pt_drv: lgVal("Drives"), pt_post: lgVal("Post-Ups"),
+        pt_obs: lgVal("Off-Ball Screens"), pt_ho: lgVal("Handoffs"), pt_iso: lgVal("Isolations"),
+        off_ep: totEp / totOp,
+      } : null;
+      return { rows, avgRow };
+    },
+    getPlays: (data, row, gid, _tv, sub) => (data.events.team_plays || [])
+      .filter((e) => e[3] === row.name && (gid === null || e[0] === gid) && (sub === "all" || e[5].includes(sub)))
+      .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: `vs. ${e[4]} · ${e[6]}`, res: e[7], score: e[8], cid: e[9] || "" })),
+  },
+  {
+    id: "team_defense", group: "team", label: "Team Defense",
+    formula: "Team EP_def (Lower = Better)", desc: "Mean play-end Team EP allowed by each defense, plus PnR and off-ball screen coverage breakdowns.",
+    source: "team_ratings", minLabel: "Min Plays", defaultMin: 1, minStep: 5, supportsTeam: true,
+    subLabel: "Defense View",
+    subOptions: [
+      { v: "teams", lbl: "By Team (Overall + Coverage Columns)" },
+      { v: "pnr_cov", lbl: "By PnR Coverage (League)" },
+      { v: "obs_cov", lbl: "By Off-Ball Coverage (League)" },
+    ],
+    defaultSort: "def_ep", defaultDir: 1, primaryKey: "def_ep", scoreLabel: "Team EP Allowed", scoreFmt: fmt3, signedScore: false,
+    getCols: (sub) => {
+      if (sub === "pnr_cov") return [
+        { k: "name", lbl: "PnR Coverage", left: true },
+        { k: "vol", lbl: "Picks", fmt: fmtInt },
+        { k: "def_ep", lbl: "Offensive ΔTeam EP Allowed", fmt: fmtSigned3, bar: true },
+      ];
+      if (sub === "obs_cov") return [
+        { k: "name", lbl: "Off-Ball Coverage", left: true },
+        { k: "vol", lbl: "Screens", fmt: fmtInt },
+        { k: "touch_pct", lbl: "Cutter Touch %", fmt: fmtPct },
+        { k: "def_ep", lbl: "Cutter ΔEP Allowed", fmt: fmtSigned3, bar: true },
+      ];
+      return [
+        { k: "name", lbl: "Team", left: true },
+        { k: "vol", lbl: "Def Plays", fmt: fmtInt },
+        { k: "pnr_dep", lbl: "PnR ΔTeam EP", fmt: fmtSigned3 },
+        { k: "obs_dcut", lbl: "Off-Ball ΔCut", fmt: fmtSigned3 },
+        { k: "def_ep", lbl: "Team EP Allowed", fmt: fmt3, bar: true },
+      ];
+    },
+    buildRows: (data, gid, teamVal, sub) => {
+      const pnrAll = (data.pnr_coverage || []).filter((r) => gid === null || r.game_id === gid);
+      const obsAll = (data.offball_coverage || []).filter((r) => gid === null || r.game_id === gid);
+      const pnrRaw = pnrAll.filter((r) => teamVal === "all" || r.def_team === teamVal);
+      const obsRaw = obsAll.filter((r) => teamVal === "all" || r.def_team === teamVal);
+      if (sub === "pnr_cov") {
+        const rows = groupBy(pnrRaw, (r) => r.coverage, (g) => {
+          const n = sum(g, "n");
+          return { key: g[0].coverage, name: g[0].coverage, team: "", vol: n, def_ep: n > 0 ? sum(g, "sum_delta_team_ep") / n : null };
+        });
+        const totN = sum(pnrAll, "n"), totDep = sum(pnrAll, "sum_delta_team_ep");
+        const avgRow = totN > 0 ? { isAvg: true, name: "League Average", vol: totN, def_ep: totDep / totN } : null;
+        return { rows, avgRow };
+      }
+      if (sub === "obs_cov") {
+        const rows = groupBy(obsRaw, (r) => r.coverage, (g) => {
+          const n = sum(g, "n"), tch = sum(g, "touches");
+          return { key: g[0].coverage, name: g[0].coverage, team: "", vol: n, touch_pct: n > 0 ? 100 * tch / n : null, def_ep: n > 0 ? sum(g, "sum_delta_cutter") / n : null };
+        });
+        const totN = sum(obsAll, "n"), totT = sum(obsAll, "touches"), totC = sum(obsAll, "sum_delta_cutter");
+        const avgRow = totN > 0 ? { isAvg: true, name: "League Average", vol: totN, touch_pct: 100 * totT / totN, def_ep: totC / totN } : null;
+        return { rows, avgRow };
+      }
+      const trAll = (data.team_ratings || []).filter((r) => gid === null || r.game_id === gid);
+      const trRaw = trAll.filter((r) => teamVal === "all" || r.team === teamVal);
+      const pnrByTm = {}, obsByTm = {};
+      for (const r of pnrRaw) {
+        if (!pnrByTm[r.def_team]) pnrByTm[r.def_team] = { n: 0, s: 0 };
+        pnrByTm[r.def_team].n += r.n; pnrByTm[r.def_team].s += r.sum_delta_team_ep;
+      }
+      for (const r of obsRaw) {
+        if (!obsByTm[r.def_team]) obsByTm[r.def_team] = { n: 0, s: 0 };
+        obsByTm[r.def_team].n += r.n; obsByTm[r.def_team].s += r.sum_delta_cutter;
+      }
+      const rows = groupBy(trRaw, (r) => r.team, (g) => {
+        const dp = sum(g, "def_plays"), tm = g[0].team;
+        const p = pnrByTm[tm], o = obsByTm[tm];
+        return {
+          key: tm, name: tm, team: tm, vol: dp,
+          pnr_dep: p && p.n > 0 ? p.s / p.n : null,
+          obs_dcut: o && o.n > 0 ? o.s / o.n : null,
+          def_ep: dp > 0 ? sum(g, "sum_ep_def") / dp : null,
+        };
+      });
+      const totDp = sum(trAll, "def_plays"), totEp = sum(trAll, "sum_ep_def");
+      const totPn = sum(pnrAll, "n"), totPs = sum(pnrAll, "sum_delta_team_ep");
+      const totOn = sum(obsAll, "n"), totOs = sum(obsAll, "sum_delta_cutter");
+      const avgRow = totDp > 0 ? {
+        isAvg: true, name: "League Average", vol: totDp,
+        pnr_dep: totPn > 0 ? totPs / totPn : null,
+        obs_dcut: totOn > 0 ? totOs / totOn : null,
+        def_ep: totEp / totDp,
+      } : null;
+      return { rows, avgRow };
+    },
+    getPlays: (data, row, gid, teamVal, sub) => {
+      if (sub === "pnr_cov") {
+        return (data.events.pnr || [])
+          .filter((e) => e[5] === row.name && (gid === null || e[0] === gid) && (teamVal === "all" || (data.timelines[e[10]] && data.timelines[e[10]].def === teamVal)))
+          .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[6], res: e[7], score: e[8], cid: e[10] || "" }));
+      }
+      if (sub === "obs_cov") {
+        return (data.events.offball_screens || [])
+          .filter((e) => e[5] === row.name && (gid === null || e[0] === gid) && (teamVal === "all" || (data.timelines[e[11]] && data.timelines[e[11]].def === teamVal)))
+          .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: e[6], res: e[7], score: e[8], cid: e[11] || "" }));
+      }
+      return (data.events.team_plays || [])
+        .filter((e) => e[4] === row.name && (gid === null || e[0] === gid))
+        .map((e) => ({ gid: e[0], q: e[1], clk: e[2], desc: `vs. ${e[3]} · ${e[6]}`, res: e[7], score: e[8], cid: e[9] || "" }));
+    },
+  },
+  {
+    id: "net_rating", group: "team", label: "Net Team Rating",
+    formula: "Team EP_off - Team EP_def", desc: "Offensive Team EP minus defensive Team EP allowed per play across all 17 teams.",
+    source: "team_ratings", minLabel: "Min Plays", defaultMin: 1, minStep: 10, supportsTeam: true,
+    defaultSort: "net_ep", defaultDir: -1, primaryKey: "net_ep", scoreLabel: "Team EP_end", scoreFmt: fmt3, signedScore: false,
+    cols: [
+      { k: "name", lbl: "Team", left: true },
+      { k: "vol", lbl: "Off Plays", fmt: fmtInt },
+      { k: "off_ep", lbl: "Team Offense EP", fmt: fmt3 },
+      { k: "def_plays", lbl: "Def Plays", fmt: fmtInt },
+      { k: "def_ep", lbl: "Team Defense EP", fmt: fmt3 },
+      { k: "net_ep", lbl: "Net Team EP", fmt: fmtSigned3, signed: true, bar: true },
+    ],
+    buildRows: (data, gid, teamVal) => {
+      const trAll = (data.team_ratings || []).filter((r) => gid === null || r.game_id === gid);
+      const trRaw = trAll.filter((r) => teamVal === "all" || r.team === teamVal);
+      const rows = groupBy(trRaw, (r) => r.team, (g) => {
+        const op = sum(g, "off_plays"), dp = sum(g, "def_plays");
+        const eo = op > 0 ? sum(g, "sum_ep_off") / op : 0;
+        const ed = dp > 0 ? sum(g, "sum_ep_def") / dp : 0;
+        return { key: g[0].team, name: g[0].team, team: g[0].team, vol: op, def_plays: dp, off_ep: eo, def_ep: ed, net_ep: eo - ed };
+      });
+      const totOp = sum(trAll, "off_plays"), totDp = sum(trAll, "def_plays");
+      const lgOff = totOp > 0 ? sum(trAll, "sum_ep_off") / totOp : 0;
+      const lgDef = totDp > 0 ? sum(trAll, "sum_ep_def") / totDp : 0;
+      const avgRow = totOp > 0 ? { isAvg: true, name: "League Average", vol: totOp, def_plays: totDp, off_ep: lgOff, def_ep: lgDef, net_ep: lgOff - lgDef } : null;
+      return { rows, avgRow };
+    },
+    getPlays: (data, row, gid) => (data.events.team_plays || [])
+      .filter((e) => (e[3] === row.name || e[4] === row.name) && (gid === null || e[0] === gid))
+      .map((e) => ({
+        gid: e[0], q: e[1], clk: e[2],
+        desc: e[3] === row.name ? `OFF vs. ${e[4]} · ${e[6]}` : `DEF vs. ${e[3]} · ${e[6]}`,
+        res: e[7], score: e[8], cid: e[9] || "",
+      })),
+  },
+];
+
+function sum(arr, k) { let s = 0; for (const r of arr) s += (Number(r[k]) || 0); return s; }
+function groupBy(rows, keyFn, aggFn) {
+  const m = new Map();
+  for (const r of rows) {
+    const k = keyFn(r);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(r);
+  }
+  const out = [];
+  for (const grp of m.values()) out.push(aggFn(grp));
+  return out;
+}
+function fmtInt(v) { return v == null ? "-" : Math.round(v).toLocaleString(); }
+function fmt1(v) { return v == null ? "-" : Number(v).toFixed(1); }
+function fmt2(v) { return v == null ? "-" : Number(v).toFixed(2); }
+function fmt3(v) { return v == null ? "-" : Number(v).toFixed(3); }
+function fmtPct(v) { return v == null ? "-" : `${Number(v).toFixed(1)}%`; }
+function fmtSigned1(v) { return v == null ? "-" : `${v >= 0 ? "+" : ""}${Number(v).toFixed(1)}`; }
+function fmtSigned2(v) { return v == null ? "-" : `${v >= 0 ? "+" : ""}${Number(v).toFixed(2)}`; }
+function fmtSigned3(v) { return v == null ? "-" : `${v >= 0 ? "+" : ""}${Number(v).toFixed(3)}`; }
+function shortTeam(t) {
+  return String(t || "")
+    .replace(/^(Leche Rio |Casademont |Dreamland |Bitci |Lenovo |Coviran |Club Joventut |BC MoraBanc |CB UCAM |BAXI |San Pablo |Basquet |BC )/i, "")
+    .replace(/ Basket$/i, "")
+    .replace(/ BC$/i, "");
+}
+function clkToSec(clk) {
+  const p = String(clk || "").split(":");
+  return p.length === 2 ? (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0) : 0;
+}
+
+const state = {
+  metricId: "shot_selection",
+  sortKey: "mean_ep",
+  sortDir: -1,
+  expandedKey: null,
+  playSort: "best",
+  subVal: "all",
+  lastRows: [],
+  lastCols: [],
+  gameMap: {},
+};
+
+function initLeaderboards() {
+  const data = window.EP_LEADERBOARDS;
+  if (!data) {
+    document.getElementById("lb-body").innerHTML = '<tr><td class="empty-row">Leaderboard data not built yet. Run <code>python scripts/build_leaderboards.py</code>.</td></tr>';
+    return;
+  }
+  const selGame = document.getElementById("f-game");
+  for (const g of data.games) {
+    state.gameMap[g.game_id] = `${shortTeam(g.home_team)} vs. ${shortTeam(g.away_team)}`;
+    const o = document.createElement("option");
+    o.value = String(g.game_id);
+    o.textContent = `${g.label} (${g.game_id})`;
+    selGame.appendChild(o);
+  }
+  const selTeam = document.getElementById("f-team");
+  for (const t of data.teams) {
+    const o = document.createElement("option");
+    o.value = t;
+    o.textContent = t;
+    selTeam.appendChild(o);
+  }
+
+  const pInd = document.getElementById("pills-ind");
+  const pTeam = document.getElementById("pills-team");
+  for (const m of METRICS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mpill" + (m.id === state.metricId ? " active" : "");
+    b.dataset.mid = m.id;
+    b.textContent = m.label;
+    b.addEventListener("click", () => selectMetric(m.id));
+    (m.group === "ind" ? pInd : pTeam).appendChild(b);
+  }
+
+  selGame.addEventListener("change", () => {
+    const m = METRICS.find((x) => x.id === state.metricId);
+    document.getElementById("f-min").value = selGame.value === "all" ? m.defaultMin : (m.minStep < 1 ? 0.5 : 1);
+    state.expandedKey = null;
+    renderTable();
+  });
+  selTeam.addEventListener("change", () => { state.expandedKey = null; renderTable(); });
+  document.getElementById("f-sub").addEventListener("change", (ev) => {
+    state.subVal = ev.target.value;
+    state.expandedKey = null;
+    const m = METRICS.find((x) => x.id === state.metricId);
+    if (m.id === "team_defense") {
+      document.getElementById("f-min").value = (state.subVal === "pnr_cov" || state.subVal === "obs_cov") ? 10 : 1;
+      document.getElementById("f-min-lbl").textContent = state.subVal === "pnr_cov" ? "Min Picks" : (state.subVal === "obs_cov" ? "Min Screens" : "Min Plays");
+    }
+    state.sortKey = m.defaultSort;
+    state.sortDir = m.defaultDir;
+    renderTable();
+  });
+  document.getElementById("f-min").addEventListener("input", renderTable);
+  document.getElementById("f-search").addEventListener("input", renderTable);
+  document.getElementById("btn-reset-filters").addEventListener("click", () => {
+    selGame.value = "all";
+    selTeam.value = "all";
+    document.getElementById("f-search").value = "";
+    const m = METRICS.find((x) => x.id === state.metricId);
+    if (m.subOptions) {
+      state.subVal = m.subOptions[0].v;
+      document.getElementById("f-sub").value = state.subVal;
+    }
+    document.getElementById("f-min").value = m.defaultMin;
+    state.sortKey = m.defaultSort;
+    state.sortDir = m.defaultDir;
+    state.expandedKey = null;
+    renderTable();
+  });
+  document.getElementById("btn-export-csv").addEventListener("click", downloadCSV);
+
+  selectMetric("shot_selection");
+}
+
+function selectMetric(mid) {
+  const m = METRICS.find((x) => x.id === mid) || METRICS[0];
+  state.metricId = m.id;
+  state.sortKey = m.defaultSort;
+  state.sortDir = m.defaultDir;
+  state.expandedKey = null;
+  state.playSort = "best";
+  document.querySelectorAll(".mpill").forEach((el) => el.classList.toggle("active", el.dataset.mid === m.id));
+  document.getElementById("fg-team").style.display = m.supportsTeam ? "" : "none";
+  if (!m.supportsTeam) document.getElementById("f-team").value = "all";
+  const fgSub = document.getElementById("fg-sub");
+  const selSub = document.getElementById("f-sub");
+  if (m.subOptions) {
+    fgSub.style.display = "";
+    document.getElementById("f-sub-lbl").textContent = m.subLabel || "Breakdown";
+    selSub.innerHTML = m.subOptions.map((o) => `<option value="${esc(o.v)}">${esc(o.lbl)}</option>`).join("");
+    state.subVal = m.subOptions[0].v;
+    selSub.value = state.subVal;
+  } else {
+    fgSub.style.display = "none";
+    state.subVal = "all";
+  }
+  document.getElementById("f-min-lbl").textContent = m.minLabel;
+  const minEl = document.getElementById("f-min");
+  minEl.step = String(m.minStep);
+  const gameVal = document.getElementById("f-game").value;
+  minEl.value = gameVal === "all" ? m.defaultMin : (m.minStep < 1 ? 0.5 : 1);
+  renderTable();
+}
+
+function buildDrawerHtml(m, row, gid, teamVal, colsLen) {
+  const data = window.EP_LEADERBOARDS;
+  let plays = m.getPlays(data, row, gid, teamVal, state.subVal);
+  if (state.playSort === "best") {
+    plays.sort((a, b) => (m.defaultDir < 0 ? b.score - a.score : a.score - b.score));
+  } else if (state.playSort === "worst") {
+    plays.sort((a, b) => (m.defaultDir < 0 ? a.score - b.score : b.score - a.score));
+  } else {
+    plays.sort((a, b) => (a.gid - b.gid) || (a.q - b.q) || (clkToSec(b.clk) - clkToSec(a.clk)));
+  }
+  const totW = plays.reduce((s, p) => s + (Number(p.w) || 1), 0);
+  const avg = plays.length ? plays.reduce((s, p) => s + (Number(p.score) || 0) * (Number(p.w) || 1), 0) / totW : null;
+  const playRows = plays.map((p) => {
+    const gLbl = state.gameMap[p.gid] || String(p.gid);
+    const resLower = String(p.res || "").toLowerCase();
+    const pillCls = resLower.includes("make") || resLower.includes("assist") || resLower.startsWith("2 ") || resLower.startsWith("3 ") ? "mk" : (resLower.includes("miss") || resLower.includes("turnover") ? "ms" : "");
+    const scCls = m.signedScore && p.score != null ? (p.score > 0 ? "pos" : (p.score < 0 ? "neg" : "")) : "";
+    const hasTl = Boolean(p.cid && data.timelines && data.timelines[p.cid]);
+    return `<tr class="${hasTl ? "play-click" : ""}" data-cid="${esc(p.cid || "")}" data-pdesc="${esc(p.desc)}" data-pres="${esc(p.res)}" data-pscore="${esc(m.scoreFmt(p.score))}" data-pscorelbl="${esc(m.scoreLabel)}">
+      <td class="nw">${esc(gLbl)}</td>
+      <td class="nw">Q${p.q} ${esc(p.clk)}</td>
+      <td>${esc(p.desc)}${hasTl ? `<span class="play-open-chip">Watch Replay ↗</span>` : ""}</td>
+      <td class="nw"><span class="tag-pill ${pillCls}">${esc(p.res)}</span></td>
+      <td class="r ${scCls}" style="font-weight:750;">${esc(m.scoreFmt(p.score))}</td>
+    </tr>`;
+  }).join("");
+
+  return `<tr class="drawer-row"><td colspan="${colsLen + 1}">
+    <div class="drawer-box">
+      <div class="drawer-head">
+        <div>
+          <span class="drawer-title">${esc(row.name)} · ${m.label} Play Log</span>
+          <span class="drawer-sub">${plays.length} plays${avg != null ? ` · Mean ${m.scoreFmt(avg)}` : ""} · click any play to watch Figure 1 + 2 replay</span>
+        </div>
+        <div class="drawer-sorts">
+          <button type="button" class="dsort ${state.playSort === "best" ? "active" : ""}" data-psort="best">Best Plays</button>
+          <button type="button" class="dsort ${state.playSort === "worst" ? "active" : ""}" data-psort="worst">Lowest</button>
+          <button type="button" class="dsort ${state.playSort === "chrono" ? "active" : ""}" data-psort="chrono">Chronological</button>
+        </div>
+      </div>
+      <div class="play-scroll">
+        <table class="play-table">
+          <thead><tr><th>Game</th><th>Clock</th><th>Play Detail</th><th>Result</th><th class="r">${esc(m.scoreLabel)}</th></tr></thead>
+          <tbody>${playRows || '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--subtle);">No play-level events recorded for this selection.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+  </td></tr>`;
+}
+
+function renderTable() {
+  const data = window.EP_LEADERBOARDS;
+  if (!data) return;
+  const m = METRICS.find((x) => x.id === state.metricId);
+  const cols = m.getCols ? m.getCols(state.subVal) : m.cols;
+  state.lastCols = cols;
+  const gameVal = document.getElementById("f-game").value;
+  const gid = gameVal === "all" ? null : parseInt(gameVal, 10);
+  const teamVal = document.getElementById("f-team").value;
+  const minVal = parseFloat(document.getElementById("f-min").value || "0") || 0;
+  const q = (document.getElementById("f-search").value || "").trim().toLowerCase();
+
+  let rows = [], avgRow = null;
+  if (m.buildRows) {
+    const built = m.buildRows(data, gid, teamVal, state.subVal);
+    rows = built.rows.filter((r) => (r.vol || 0) >= minVal);
+    avgRow = built.avgRow;
+  } else {
+    let raw = data[m.source] || [];
+    if (gid !== null) raw = raw.filter((r) => r.game_id === gid);
+    if (m.supportsTeam && teamVal !== "all") raw = raw.filter((r) => r.team === teamVal);
+    rows = m.aggregate(raw).filter((r) => (r.vol || 0) >= minVal);
+  }
+  if (q) {
+    rows = rows.filter((r) => String(r.name || "").toLowerCase().includes(q) || String(r.team || "").toLowerCase().includes(q));
+  }
+  rows.sort((a, b) => {
+    const va = a[state.sortKey], vb = b[state.sortKey];
+    if (va == null && vb == null) return 0;
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    if (typeof va === "string") return va.localeCompare(vb) * state.sortDir;
+    return (va - vb) * state.sortDir;
+  });
+  state.lastRows = rows;
+
+  document.getElementById("metric-meta").innerHTML = `
+    <div><strong>${m.label}:</strong> ${m.desc}</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="formula-pill">${m.formula}</span>
+      <span style="font-size:11.4px;font-weight:700;color:var(--subtle);">${rows.length} qualifying · click any row for plays</span>
+    </div>
+  `;
+
+  const head = document.getElementById("lb-head");
+  head.innerHTML = `<th class="rank-cell">#</th>` + cols.map((c) => {
+    const isS = state.sortKey === c.k;
+    const arrow = isS ? (state.sortDir < 0 ? " ▼" : " ▲") : "";
+    return `<th class="${c.left ? "left" : ""} ${isS ? "sorted" : ""}" data-sort="${c.k}">${c.lbl}${arrow}</th>`;
+  }).join("");
+  head.querySelectorAll("th[data-sort]").forEach((th) => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.sort;
+      if (state.sortKey === k) state.sortDir *= -1;
+      else { state.sortKey = k; state.sortDir = k === "name" || k === "team" ? 1 : -1; }
+      renderTable();
+    });
+  });
+
+  const body = document.getElementById("lb-body");
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="${cols.length + 1}" class="empty-row">No rows match the current filter. Try lowering Min Volume or resetting filters.</td></tr>`;
+    return;
+  }
+
+  const pVals = rows.map((r) => r[m.primaryKey]).filter((v) => v != null && Number.isFinite(v));
+  const pMin = Math.min(...pVals), pMax = Math.max(...pVals);
+  const pSpan = Math.max(pMax - pMin, 1e-6);
+
+  let html = rows.map((r, idx) => {
+    const isExp = state.expandedKey === r.key;
+    const tds = cols.map((c) => {
+      const v = r[c.k];
+      const txt = c.fmt ? c.fmt(v) : (v ?? "");
+      if (c.k === "name") return `<td class="left name-cell"><span class="chev">▸</span>${esc(txt)}</td>`;
+      if (c.team) return `<td class="left team-cell">${esc(txt)}</td>`;
+      const cls = c.signed && v != null ? (v > 0 ? "pos" : (v < 0 ? "neg" : "")) : "";
+      if (c.bar && v != null && Number.isFinite(v)) {
+        const pct = Math.max(6, Math.min(100, ((v - pMin) / pSpan) * 100));
+        const fillCls = m.defaultDir < 0 ? (pct > 70 ? "good" : "") : (pct < 30 ? "good" : "");
+        return `<td class="bar-cell ${cls}"><div class="bar-track"><span class="bar-bg"><span class="bar-fill ${fillCls}" style="width:${pct.toFixed(0)}%"></span></span><span>${esc(txt)}</span></div></td>`;
+      }
+      return `<td class="${cls}">${esc(txt)}</td>`;
+    }).join("");
+    let htmlRow = `<tr class="data-row ${isExp ? "expanded" : ""}" data-rkey="${esc(r.key)}"><td class="rank-cell">${idx + 1}</td>${tds}</tr>`;
+    if (isExp) htmlRow += buildDrawerHtml(m, r, gid, teamVal, cols.length);
+    return htmlRow;
+  }).join("");
+
+  if (avgRow) {
+    const avgTds = cols.map((c) => {
+      const v = avgRow[c.k];
+      const txt = c.k === "name" ? "League Average" : (c.fmt ? c.fmt(v) : (v ?? ""));
+      return `<td class="${c.left ? "left" : ""}">${esc(txt)}</td>`;
+    }).join("");
+    html += `<tr class="avg-row"><td class="rank-cell">Avg</td>${avgTds}</tr>`;
+  }
+  body.innerHTML = html;
+
+  body.querySelectorAll("tr.data-row").forEach((tr) => {
+    tr.addEventListener("click", () => {
+      const rk = tr.dataset.rkey;
+      state.expandedKey = state.expandedKey === rk ? null : rk;
+      renderTable();
+    });
+  });
+  body.querySelectorAll("button.dsort").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      state.playSort = btn.dataset.psort;
+      renderTable();
+    });
+  });
+  body.querySelectorAll("tr.play-click").forEach((tr) => {
+    tr.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const ctx = {
+        metricLabel: m.label,
+        entity: state.lastRows.find((r) => r.key === state.expandedKey)?.name || "",
+        desc: tr.dataset.pdesc,
+        res: tr.dataset.pres,
+        score: tr.dataset.pscore,
+        scoreLbl: tr.dataset.pscorelbl,
+      };
+      openPlayInExplorer(tr.dataset.cid, ctx, true);
+    });
+  });
+}
+
+/* ============================================================================
+ * 60-FPS Interactive Dual-Canvas Figure 1 + Figure 2 Tracking Replay Engine
+ * Lazy-loads outputs/plays/game_<gid>.js (all 1,906 plays across 10 games!)
+ * ============================================================================ */
+window.EP_PLAY_CACHE = window.EP_PLAY_CACHE || {};
+const GAME_LOAD_PROMISES = {};
+
+function loadGameBundle(gid) {
+  const gNum = parseInt(gid, 10);
+  if (window.EP_PLAY_CACHE[gNum]) return Promise.resolve(window.EP_PLAY_CACHE[gNum]);
+  if (GAME_LOAD_PROMISES[gNum]) return GAME_LOAD_PROMISES[gNum];
+  GAME_LOAD_PROMISES[gNum] = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = `outputs/plays/game_${gNum}.js`;
+    s.async = true;
+    s.onload = () => resolve(window.EP_PLAY_CACHE[gNum] || {});
+    s.onerror = () => reject(new Error(`Could not load outputs/plays/game_${gNum}.js`));
+    document.head.appendChild(s);
+  });
+  return GAME_LOAD_PROMISES[gNum];
+}
+
+const CMAP_LUT = new Uint8ClampedArray(256 * 4);
+{
+  const st = [
+    [0.00, [250, 248, 244, 0]],
+    [0.15, [194, 200, 209, 71]],
+    [0.30, [242, 176, 176, 102]],
+    [0.44, [236, 75, 75, 133]],
+    [0.56, [247, 185, 37, 163]],
+    [0.72, [33, 205, 126, 199]],
+    [1.00, [3, 121, 83, 235]],
+  ];
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255;
+    let k = 0;
+    while (k < st.length - 2 && t > st[k + 1][0]) k++;
+    const u = (t - st[k][0]) / (st[k + 1][0] - st[k][0]);
+    const c0 = st[k][1], c1 = st[k + 1][1];
+    CMAP_LUT[i * 4] = Math.round(c0[0] + u * (c1[0] - c0[0]));
+    CMAP_LUT[i * 4 + 1] = Math.round(c0[1] + u * (c1[1] - c0[1]));
+    CMAP_LUT[i * 4 + 2] = Math.round(c0[2] + u * (c1[2] - c0[2]));
+    CMAP_LUT[i * 4 + 3] = Math.round(c0[3] + u * (c1[3] - c0[3]));
+  }
+}
+const heatCanvas = document.createElement("canvas");
+const heatCtx = heatCanvas.getContext("2d");
+
+function b64ToBytes(b64) {
+  if (!b64) return null;
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+const peState = {
+  allPlays: [],
+  filtered: [],
+  currentCid: null,
+  featuredCid: null,
+  D: null,
+  G_FULL: null,
+  OWN: null,
+  tMax: 1.0,
+  curT: 0.0,
+  playing: false,
+  speed: 1.0,
+  rafId: null,
+  lastTs: null,
+  lbCtx: null,
+  loadSeq: 0,
+  autoNext: false,
+  autoNextTimer: null,
+  showVoronoi: true,
+  showPasses: true,
+  showArrows: true,
+};
+
+function stopPlayTimer() {
+  peState.playing = false;
+  if (peState.rafId) {
+    cancelAnimationFrame(peState.rafId);
+    peState.rafId = null;
+  }
+  if (peState.autoNextTimer) {
+    clearTimeout(peState.autoNextTimer);
+    peState.autoNextTimer = null;
+  }
+  peState.lastTs = null;
+  const btn = document.getElementById("pe-play-btn");
+  if (btn) btn.textContent = "▶ Play";
+}
+
+function advanceNextPlay() {
+  const idx = peState.filtered.findIndex((e) => e.cid === peState.currentCid);
+  if (idx >= 0 && idx + 1 < peState.filtered.length) {
+    peState.lbCtx = null;
+    const cid = peState.filtered[idx + 1].cid;
+    document.getElementById("pe-select").value = cid;
+    loadAndRenderPlay(cid, true, true);
+  }
+}
+
+function startPlayLoop() {
+  if (!peState.D || !peState.D.frames || peState.D.frames.length < 2) return;
+  if (peState.autoNextTimer) { clearTimeout(peState.autoNextTimer); peState.autoNextTimer = null; }
+  if (peState.curT >= peState.tMax - 0.02) peState.curT = 0.0;
+  peState.playing = true;
+  peState.lastTs = null;
+  document.getElementById("pe-play-btn").textContent = "⏸ Pause";
+  const tick = (ts) => {
+    if (!peState.playing) return;
+    if (peState.lastTs === null) peState.lastTs = ts;
+    const dt = Math.min(0.08, (ts - peState.lastTs) / 1000) * peState.speed;
+    peState.lastTs = ts;
+    peState.curT += dt;
+    if (peState.curT >= peState.tMax) {
+      peState.curT = peState.tMax;
+      renderVizAt(peState.curT);
+      if (peState.autoNext) {
+        peState.playing = false;
+        peState.rafId = null;
+        peState.autoNextTimer = setTimeout(() => {
+          peState.autoNextTimer = null;
+          advanceNextPlay();
+        }, 1200);
+      } else {
+        stopPlayTimer();
+      }
+      return;
+    }
+    renderVizAt(peState.curT);
+    peState.rafId = requestAnimationFrame(tick);
+  };
+  peState.rafId = requestAnimationFrame(tick);
+}
+
+const lerp = (a, b, u) => a + (b - a) * u;
+function hermite1D(pm1, p0, p1, p2, u, maxJump) {
+  if (!isFinite(p0) || !isFinite(p1)) return isFinite(p0) ? p0 : p1;
+  if (Math.abs(p1 - p0) > maxJump) return lerp(p0, p1, u);
+  const okPrev = isFinite(pm1) && Math.abs(p0 - pm1) <= maxJump;
+  const okNext = isFinite(p2) && Math.abs(p2 - p1) <= maxJump;
+  const m0 = okPrev ? 0.5 * (p1 - pm1) : (p1 - p0);
+  const m1 = okNext ? 0.5 * (p2 - p0) : (p1 - p0);
+  const u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1;
+}
+
+function findBracket(D, t) {
+  const fs = D.frames, n = fs.length;
+  if (n <= 1 || t <= fs[0].t) return { i0: 0, i1: 0, u: 0 };
+  if (t >= fs[n - 1].t) return { i0: n - 1, i1: n - 1, u: 0 };
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (fs[mid].t <= t) lo = mid; else hi = mid;
+  }
+  const dt = fs[hi].t - fs[lo].t;
+  return { i0: lo, i1: hi, u: dt > 1e-6 ? Math.max(0, Math.min(1, (t - fs[lo].t) / dt)) : 0 };
+}
+
+function sampleBallAt(D, t) {
+  const fs = D.frames;
+  const { i0, i1, u } = findBracket(D, t);
+  const fm1 = fs[Math.max(0, i0 - 1)], f0 = fs[i0], f1 = fs[i1], fp2 = fs[Math.min(fs.length - 1, i1 + 1)];
+  return {
+    xy: [
+      hermite1D(fm1.ball_xy[0], f0.ball_xy[0], f1.ball_xy[0], fp2.ball_xy[0], u, 16.0),
+      hermite1D(fm1.ball_xy[1], f0.ball_xy[1], f1.ball_xy[1], fp2.ball_xy[1], u, 16.0),
+    ],
+    z: Math.max(0.4, hermite1D(fm1.ball_z || 4, f0.ball_z || 4, f1.ball_z || 4, fp2.ball_z || 4, u, 12.0)),
+  };
+}
+
+function interpState(D, t) {
+  const fs = D.frames;
+  const { i0, i1, u } = findBracket(D, t);
+  const fm1 = fs[Math.max(0, i0 - 1)], f0 = fs[i0], f1 = fs[i1], fp2 = fs[Math.min(fs.length - 1, i1 + 1)];
+  const hasShot = (D.shot_t !== null && D.shot_t !== undefined);
+  const inFlight = hasShot && (t > D.shot_t + 0.005);
+  const arrived = inFlight && ((D.shot_end_t !== null && D.shot_end_t !== undefined && t >= D.shot_end_t - 0.01) || (f0.sh === 2));
+  const sh = !inFlight ? 0 : (arrived ? 2 : 1);
+
+  const mapIds = (arr) => { const m = new Map(); if (arr) for (let j = 0; j < arr.length; j++) m.set(arr[j], j); return m; };
+  const offM1 = mapIds(fm1.off_ids), off1 = mapIds(f1.off_ids), off2 = mapIds(fp2.off_ids);
+  const off_xy = [], off_xpts = [], pass_prob = [];
+  for (let k = 0; k < f0.off_xy.length; k++) {
+    const pid = f0.off_ids[k];
+    const j1 = off1.has(pid) ? off1.get(pid) : k;
+    const jm1 = offM1.has(pid) ? offM1.get(pid) : k;
+    const jp2 = off2.has(pid) ? off2.get(pid) : j1;
+    const p0 = f0.off_xy[k], p1 = j1 < f1.off_xy.length ? f1.off_xy[j1] : p0;
+    const pm1 = jm1 < fm1.off_xy.length ? fm1.off_xy[jm1] : p0, pp2 = jp2 < fp2.off_xy.length ? fp2.off_xy[jp2] : p1;
+    off_xy.push([hermite1D(pm1[0], p0[0], p1[0], pp2[0], u, 7.5), hermite1D(pm1[1], p0[1], p1[1], pp2[1], u, 7.5)]);
+    const xv0 = f0.off_xpts[k], xv1 = (!inFlight && j1 < f1.off_xpts.length) ? f1.off_xpts[j1] : xv0;
+    off_xpts.push(lerp(xv0, xv1, inFlight ? 0 : u));
+    const pp0 = f0.pass_prob ? f0.pass_prob[k] : 1.0;
+    const pp1 = (!inFlight && f1.pass_prob && j1 < f1.pass_prob.length) ? f1.pass_prob[j1] : pp0;
+    pass_prob.push(lerp(pp0, pp1, inFlight ? 0 : u));
+  }
+  const defM1 = mapIds(fm1.def_ids), def1 = mapIds(f1.def_ids), def2 = mapIds(fp2.def_ids);
+  const def_xy = [], def_vxy = [];
+  for (let k = 0; k < f0.def_xy.length; k++) {
+    const did = f0.def_ids ? f0.def_ids[k] : k;
+    const j1 = (f1.def_ids && def1.has(did)) ? def1.get(did) : k;
+    const jm1 = (fm1.def_ids && defM1.has(did)) ? defM1.get(did) : k;
+    const jp2 = (fp2.def_ids && def2.has(did)) ? def2.get(did) : j1;
+    const p0 = f0.def_xy[k], p1 = j1 < f1.def_xy.length ? f1.def_xy[j1] : p0;
+    const pm1 = jm1 < fm1.def_xy.length ? fm1.def_xy[jm1] : p0, pp2 = jp2 < fp2.def_xy.length ? fp2.def_xy[jp2] : p1;
+    def_xy.push([hermite1D(pm1[0], p0[0], p1[0], pp2[0], u, 7.5), hermite1D(pm1[1], p0[1], p1[1], pp2[1], u, 7.5)]);
+    const v0 = f0.def_vxy[k], v1 = j1 < f1.def_vxy.length ? f1.def_vxy[j1] : v0;
+    def_vxy.push([lerp(v0[0], v1[0], u), lerp(v0[1], v1[1], u)]);
+  }
+  const ball = sampleBallAt(D, t);
+  const uPts = inFlight ? 0.0 : u;
+  return {
+    t, u, gi0: f0.gi !== undefined ? f0.gi : i0, gi1: f1.gi !== undefined ? f1.gi : i1,
+    sh, inFlight, arrived, sc: lerp(f0.sc, f1.sc, u),
+    bh_idx: inFlight ? -1 : (u < 0.5 ? f0.bh_idx : (f1.sh === 0 ? f1.bh_idx : f0.bh_idx)),
+    off_xy, off_ids: f0.off_ids, off_slots: f0.off_slots, off_occ: u < 0.5 ? f0.off_occ : f1.off_occ,
+    off_xpts, pass_prob, def_xy, def_vxy, ball_xy: ball.xy, ball_z: ball.z,
+    p_xpts: f0.p_xpts.map((v, k) => lerp(v, f1.p_xpts[k], uPts)),
+    p_shares: f0.p_shares.map((v, k) => lerp(v, f1.p_shares[k], uPts)),
+    p_areas: f0.p_areas.map((v, k) => lerp(v, f1.p_areas[k], uPts)),
+    court_blep: lerp(f0.court_blep, f1.court_blep, uPts),
+  };
+}
+
+function drawArrow(ctx, x0, y0, x1, y1, color, lw) {
+  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+  if (len < 3.0) return;
+  const ang = Math.atan2(dy, dx), hl = 5.8;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - hl * Math.cos(ang - 0.45), y1 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x1 - hl * Math.cos(ang + 0.45), y1 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+
+function drawCourt(D, f) {
+  const c = document.getElementById("court"), ctx = c.getContext("2d");
+  const W = c.width, H = c.height, pad = 10;
+  const xMin = -45.93, xMax = 0.0, yMin = -24.61, yMax = 24.61;
+  const tx = (y) => pad + ((y - yMin) / (yMax - yMin)) * (W - 2 * pad);
+  const ty = (x) => H - pad - ((x - xMin) / (xMax - xMin)) * (H - 2 * pad);
+  const inFlight = f.inFlight;
+
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#faf8f4";
+  ctx.fillRect(tx(yMin), ty(xMax), tx(yMax) - tx(yMin), ty(xMin) - ty(xMax));
+  ctx.fillStyle = "#efebe2";
+  ctx.fillRect(tx(-8.04), ty(-26.90), tx(8.04) - tx(-8.04), ty(-45.93) - ty(-26.90));
+
+  if (!inFlight && peState.G_FULL && D.ny && D.nx) {
+    const ny = D.ny, nx = D.nx, stride = ny * nx;
+    const base0 = f.gi0 * stride, base1 = f.gi1 * stride, u = f.u;
+    if (heatCanvas.width !== ny || heatCanvas.height !== nx) { heatCanvas.width = ny; heatCanvas.height = nx; }
+    const imgData = heatCtx.createImageData(ny, nx);
+    const scaleToLut = D.grid_scale / 1.60;
+    const G = peState.G_FULL;
+    for (let j = 0; j < ny; j++) {
+      for (let i = 0; i < nx; i++) {
+        const off = j * nx + i;
+        const gVal = base0 === base1 ? G[base0 + off] : (G[base0 + off] * (1 - u) + G[base1 + off] * u);
+        const lutIdx = Math.min(255, Math.round(gVal * scaleToLut));
+        const p = ((nx - 1 - i) * ny + j) * 4;
+        imgData.data[p] = CMAP_LUT[lutIdx * 4];
+        imgData.data[p + 1] = CMAP_LUT[lutIdx * 4 + 1];
+        imgData.data[p + 2] = CMAP_LUT[lutIdx * 4 + 2];
+        imgData.data[p + 3] = CMAP_LUT[lutIdx * 4 + 3];
+      }
+    }
+    heatCtx.putImageData(imgData, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    const dyHalf = ny > 1 ? (D.ys[1] - D.ys[0]) * 0.5 : 0;
+    const dxHalf = nx > 1 ? (D.xs[1] - D.xs[0]) * 0.5 : 0;
+    ctx.drawImage(heatCanvas, tx(D.ys[0] - dyHalf), ty(D.xs[nx - 1] + dxHalf), tx(D.ys[ny - 1] + dyHalf) - tx(D.ys[0] - dyHalf), ty(D.xs[0] - dxHalf) - ty(D.xs[nx - 1] + dxHalf));
+    ctx.restore();
+
+    if (peState.showVoronoi && peState.OWN) {
+      const OWN = peState.OWN;
+      const baseOwn = (u < 0.5 ? f.gi0 : f.gi1) * stride;
+      const cw = (W - 2 * pad) / Math.max(ny - 1, 1), ch = (H - 2 * pad) / Math.max(nx - 1, 1);
+      ctx.save();
+      ctx.setLineDash([2.5, 3]); ctx.strokeStyle = "rgba(100,116,139,0.44)"; ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      for (let j = 0; j < ny - 1; j++) {
+        for (let i = 0; i < nx - 1; i++) {
+          const o = OWN[baseOwn + j * nx + i];
+          if (o === 255) continue;
+          const ox = tx(D.ys[j]), oy = ty(D.xs[i]);
+          const oR = OWN[baseOwn + (j + 1) * nx + i];
+          if (oR !== 255 && oR !== o) { const mx = (ox + tx(D.ys[j + 1])) / 2; ctx.moveTo(mx, oy - ch / 2); ctx.lineTo(mx, oy + ch / 2); }
+          const oU = OWN[baseOwn + j * nx + (i + 1)];
+          if (oU !== 255 && oU !== o) { const my = (oy + ty(D.xs[i + 1])) / 2; ctx.moveTo(ox - cw / 2, my); ctx.lineTo(ox + cw / 2, my); }
+        }
+      }
+      ctx.stroke(); ctx.restore();
+    }
+  }
+
+  // Exact FIBA half-court lines
+  ctx.strokeStyle = "rgba(71,85,105,0.82)"; ctx.lineWidth = 1.45;
+  ctx.strokeRect(tx(yMin), ty(xMax), tx(yMax) - tx(yMin), ty(xMin) - ty(xMax));
+  ctx.strokeRect(tx(-8.04), ty(-26.90), tx(8.04) - tx(-8.04), ty(-45.93) - ty(-26.90));
+  ctx.beginPath(); ctx.arc(tx(0), ty(-26.90), (5.91 / (yMax - yMin)) * (W - 2 * pad), 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(tx(0), ty(-40.75), (4.10 / (yMax - yMin)) * (W - 2 * pad), Math.PI, 0); ctx.stroke();
+  const x3Join = -40.75 + Math.sqrt(22.15 * 22.15 - 21.65 * 21.65);
+  ctx.beginPath();
+  ctx.moveTo(tx(-21.65), ty(-45.93)); ctx.lineTo(tx(-21.65), ty(x3Join));
+  for (let y = -21.65; y <= 21.65; y += 0.35) ctx.lineTo(tx(y), ty(-40.75 + Math.sqrt(Math.max(0, 22.15 * 22.15 - y * y))));
+  ctx.lineTo(tx(21.65), ty(x3Join)); ctx.lineTo(tx(21.65), ty(-45.93)); ctx.stroke();
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(tx(-3.0), ty(-42.0)); ctx.lineTo(tx(3.0), ty(-42.0)); ctx.stroke();
+
+  if (f.sh === 2 && D.shot_made !== null && D.shot_made !== undefined) {
+    const hx = tx(0), hy = ty(-40.75);
+    ctx.save();
+    ctx.fillStyle = D.shot_made ? "rgba(5,150,105,0.22)" : "rgba(220,38,38,0.18)";
+    ctx.beginPath(); ctx.arc(hx, hy, 14.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = D.shot_made ? "#059669" : "#dc2626"; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(hx, hy, 8.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(tx(0), ty(-40.75), 5.2, 0, Math.PI * 2); ctx.stroke();
+
+  // Pass-lane lines & completion % pills
+  if (peState.showPasses && !inFlight && f.bh_idx >= 0 && f.bh_idx < f.off_xy.length) {
+    const [bx0, by0] = f.off_xy[f.bh_idx];
+    const passPills = [];
+    for (let k = 0; k < f.off_xy.length; k++) {
+      if (k === f.bh_idx) continue;
+      const [ox, oy] = f.off_xy[k];
+      const xv = f.off_xpts[k], pp = f.pass_prob ? f.pass_prob[k] : 1.0;
+      if (ox > 0.5 || bx0 > 0.5) continue;
+      const isHot = (xv >= 1.05 && pp >= 0.72), isRisky = (pp < 0.72);
+      const x0 = tx(by0), y0 = ty(bx0), x1 = tx(oy), y1 = ty(ox);
+      ctx.save();
+      ctx.setLineDash(isRisky ? [2.5, 3.5] : [4, 4]);
+      ctx.strokeStyle = isHot ? "rgba(217,119,6,0.84)" : (isRisky ? "rgba(220,38,38,0.62)" : "rgba(59,130,246,0.46)");
+      ctx.lineWidth = isHot ? 2.1 : (isRisky ? 1.45 : 1.25);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.restore();
+      passPills.push({ mx: x0 + 0.55 * (x1 - x0), my: y0 + 0.55 * (y1 - y0), lbl: `${Math.round(pp * 100)}%`, edge: isHot ? "#d97706" : (isRisky ? "#ef4444" : "#94a3b8"), fg: isHot ? "#9a3412" : (isRisky ? "#b91c1c" : "#334155") });
+    }
+    for (let it = 0; it < 8; it++) {
+      for (let i = 0; i < passPills.length; i++) {
+        for (let j = i + 1; j < passPills.length; j++) {
+          const dx = passPills[j].mx - passPills[i].mx, dy = passPills[j].my - passPills[i].my;
+          if (Math.abs(dx) < 34 && Math.abs(dy) < 15) {
+            const push = (15 - Math.abs(dy)) * 0.45 * (dy >= 0 ? 1 : -1);
+            passPills[i].my -= push; passPills[j].my += push;
+          }
+        }
+      }
+    }
+    ctx.font = "700 8.8px 'Avenir Next', ui-monospace, sans-serif"; ctx.textAlign = "center";
+    for (const pl of passPills) {
+      const px = Math.max(22, Math.min(W - 22, pl.mx)), py = Math.max(14, Math.min(H - 14, pl.my));
+      ctx.fillStyle = "rgba(255,255,255,0.93)";
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(px - 15.5, py - 6.8, 31, 13, 3.5) : ctx.rect(px - 15.5, py - 6.8, 31, 13);
+      ctx.fill(); ctx.strokeStyle = pl.edge; ctx.lineWidth = 0.9; ctx.stroke();
+      ctx.fillStyle = pl.fg; ctx.fillText(pl.lbl, px, py + 2.8);
+    }
+  }
+
+  // Defenders
+  for (let k = 0; k < f.def_xy.length; k++) {
+    const [dx, dy] = f.def_xy[k], [vx, vy] = f.def_vxy[k];
+    const px = tx(dy), py = ty(dx);
+    if (peState.showArrows) drawArrow(ctx, px, py, tx(dy + 0.36 * vy), ty(dx + 0.36 * vx), "#334155", 1.7);
+    ctx.fillStyle = "rgba(15,23,42,0.14)";
+    ctx.beginPath(); ctx.arc(px + 1.5, py + 1.8, 6.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.arc(px, py, 6.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    ctx.moveTo(px - 2.7, py - 2.7); ctx.lineTo(px + 2.7, py + 2.7);
+    ctx.moveTo(px + 2.7, py - 2.7); ctx.lineTo(px - 2.7, py + 2.7); ctx.stroke();
+  }
+
+  // Offensive players sized by Next-Shot Probability
+  ctx.font = "700 11.2px 'Avenir Next', -apple-system, sans-serif"; ctx.textAlign = "center";
+  for (let k = 0; k < f.off_xy.length; k++) {
+    const [ox, oy] = f.off_xy[k];
+    const pid = f.off_ids[k], slot = f.off_slots[k], col = P5_COLORS[slot % 5];
+    const isOcc = Boolean(f.off_occ && f.off_occ[k]);
+    const wt = Math.max(0, Math.min(1, ((f.p_areas && f.p_areas[slot]) || 0) / 100.0));
+    const rOut = Math.sqrt(38.0 + 132.0 * wt), rIn = Math.max(4.2, rOut - 2.0);
+    const px = tx(oy), py = ty(ox);
+    ctx.save();
+    if (isOcc) ctx.globalAlpha = 0.56;
+    if (!inFlight && k === f.bh_idx) {
+      ctx.strokeStyle = "#ff6a00"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(px, py, rOut + 3.0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(15,23,42,0.14)";
+    ctx.beginPath(); ctx.arc(px + 1.5, py + 1.8, rOut, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.0;
+    if (isOcc) ctx.setLineDash([3, 2]);
+    ctx.beginPath(); ctx.arc(px, py, rOut, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, rIn, 0, Math.PI * 2); ctx.fill();
+    if (ox <= 0.5) {
+      const baseNm = (D.id_to_last && D.id_to_last[pid]) || "";
+      const lbl = isOcc ? `${baseNm} (est)` : (inFlight ? baseNm : `${baseNm} ${f.off_xpts[k].toFixed(2)}`);
+      const tw = ctx.measureText(lbl).width + 12;
+      const cx = Math.max(tw / 2 + 6, Math.min(W - tw / 2 - 6, px));
+      const cy = py < 40 ? py + rOut + 16 : py - rOut - 6;
+      ctx.fillStyle = "rgba(255,255,255,0.96)";
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(cx - tw / 2, cy - 12.5, tw, 16.5, 4.5) : ctx.rect(cx - tw / 2, cy - 12.5, tw, 16.5);
+      ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.45;
+      if (isOcc) ctx.setLineDash([3, 2]);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#0f172a"; ctx.fillText(lbl, cx, cy);
+    }
+    ctx.restore();
+  }
+
+  // Ball trail + 3D altitude-scaled basketball
+  if (f.t > 0.02) {
+    const trailSec = inFlight ? 1.15 : 0.48, tStart = Math.max(0, f.t - trailSec), nSeg = inFlight ? 24 : 14;
+    let prev = sampleBallAt(D, tStart).xy;
+    for (let s = 1; s <= nSeg; s++) {
+      const cur = sampleBallAt(D, tStart + (f.t - tStart) * (s / nSeg)).xy;
+      if (isFinite(prev[0]) && isFinite(cur[0]) && prev[0] <= 1.2 && cur[0] <= 1.2) {
+        const a = (inFlight ? 0.24 : 0.16) + 0.72 * (s / nSeg);
+        ctx.strokeStyle = `rgba(255,106,0,${a.toFixed(2)})`;
+        ctx.lineWidth = inFlight ? 3.3 : 2.6; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(tx(prev[1]), ty(prev[0])); ctx.lineTo(tx(cur[1]), ty(cur[0])); ctx.stroke();
+      }
+      prev = cur;
+    }
+  }
+  if (isFinite(f.ball_xy[0]) && f.ball_xy[0] <= 1.2) {
+    const bx = tx(f.ball_xy[1]), by = ty(f.ball_xy[0]);
+    const zBoost = 1.0 + 0.032 * Math.max(0, Math.min(11, (f.ball_z || 4.0) - 4.0));
+    const r = (inFlight ? 8.0 : 7.2) * zBoost;
+    ctx.fillStyle = "rgba(15,23,42,0.18)";
+    ctx.beginPath(); ctx.arc(bx + 1.8, by + 2.2, r + 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(bx, by, r + 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ff6a00"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.moveTo(bx - r + 1, by); ctx.lineTo(bx + r - 1, by);
+    ctx.moveTo(bx, by - r + 1); ctx.lineTo(bx, by + r - 1);
+    ctx.moveTo(bx - r * 0.42, by - r * 0.80); ctx.quadraticCurveTo(bx - r * 0.68, by, bx - r * 0.42, by + r * 0.80);
+    ctx.moveTo(bx + r * 0.42, by - r * 0.80); ctx.quadraticCurveTo(bx + r * 0.68, by, bx + r * 0.42, by + r * 0.80);
+    ctx.stroke();
+  }
+
+  // Shot make/miss or non-shot badge
+  if (f.sh === 2 && D.shot_result) {
+    const hx = tx(0), hy = ty(-40.75) - 24;
+    const isMake = Boolean(D.shot_made), isFoul = D.shot_result.includes("FOUL");
+    const badge = (isMake ? "✓ " : (isFoul ? "● " : "✕ ")) + D.shot_result;
+    ctx.save(); ctx.font = "800 12px 'Avenir Next', sans-serif"; ctx.textAlign = "center";
+    const bw = ctx.measureText(badge).width + 18;
+    ctx.fillStyle = isMake ? "#059669" : (isFoul ? "#d97706" : "#dc2626");
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(hx - bw / 2, hy - 14, bw, 22, 6) : ctx.rect(hx - bw / 2, hy - 14, bw, 22);
+    ctx.fill(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.fillText(badge, hx, hy + 1); ctx.restore();
+  } else if ((D.shot_t === null || D.shot_t === undefined) && D.shot_result && f.t >= peState.tMax - 0.35) {
+    const hx = W / 2, hy = 30;
+    const isTov = D.shot_result.includes("TURNOVER"), isFoul = D.shot_result.includes("FOUL");
+    const badge = (isTov ? "✕ " : "● ") + D.shot_result;
+    ctx.save(); ctx.font = "800 12px 'Avenir Next', sans-serif"; ctx.textAlign = "center";
+    const bw = ctx.measureText(badge).width + 20;
+    ctx.fillStyle = isTov ? "#dc2626" : (isFoul ? "#d97706" : "#334155");
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(hx - bw / 2, hy - 14, bw, 22, 6) : ctx.rect(hx - bw / 2, hy - 14, bw, 22);
+    ctx.fill(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.fillText(badge, hx, hy + 1); ctx.restore();
+  }
+}
+
+function drawStack(D, f) {
+  const cs = document.getElementById("stack"), ctxs = cs.getContext("2d");
+  const Ws = cs.width, Hs = cs.height, pl = 40, pr = 14, pt = 16, pb = 26;
+  const tMax = peState.tMax;
+  const hasShot = (D.shot_t !== null && D.shot_t !== undefined);
+  ctxs.fillStyle = "#ffffff"; ctxs.fillRect(0, 0, Ws, Hs);
+  const yMaxS = Math.max(1.60, Math.max(...D.frames.map((fr) => fr.court_blep)) * 1.18);
+  const sxs = (t) => pl + (t / Math.max(tMax, 0.1)) * (Ws - pl - pr);
+  const sys = (v) => Hs - pb - (Math.min(v, yMaxS) / yMaxS) * (Hs - pt - pb);
+
+  ctxs.save(); ctxs.setLineDash([4, 4]); ctxs.strokeStyle = "#e2e8f0"; ctxs.lineWidth = 1.2;
+  for (const g of [0.4, 0.8, 1.2, 1.6]) {
+    if (g > yMaxS) continue;
+    ctxs.beginPath(); ctxs.moveTo(pl, sys(g)); ctxs.lineTo(Ws - pr, sys(g)); ctxs.stroke();
+    ctxs.fillStyle = "#64748b"; ctxs.font = "600 11px 'Avenir Next', ui-monospace, sans-serif"; ctxs.textAlign = "right";
+    ctxs.fillText(g.toFixed(1), pl - 7, sys(g) + 4);
+  }
+  ctxs.restore();
+  ctxs.strokeStyle = "#cbd5e1"; ctxs.lineWidth = 1.2;
+  ctxs.beginPath(); ctxs.moveTo(pl, Hs - pb); ctxs.lineTo(Ws - pr, Hs - pb); ctxs.stroke();
+  ctxs.fillStyle = "#64748b"; ctxs.font = "600 10.5px 'Avenir Next', ui-monospace, sans-serif"; ctxs.textAlign = "center";
+  const tStep = tMax > 10 ? 3 : (tMax > 7 ? 2 : 1);
+  for (let tv = 0; tv <= tMax + 0.01; tv += tStep) ctxs.fillText(`${tv.toFixed(0)}s`, sxs(tv), Hs - 7);
+
+  const liveF = D.frames.filter((fr) => (fr.sh || 0) === 0);
+  const drawF = liveF.length ? liveF : D.frames;
+  const cumPrev = drawF.map(() => 0);
+  for (let k = 0; k < 5; k++) {
+    const cumNext = drawF.map((fr, i) => cumPrev[i] + fr.p_shares[k]);
+    ctxs.fillStyle = P5_COLORS[k] + "cc";
+    ctxs.beginPath();
+    for (let i = 0; i < drawF.length; i++) {
+      const x = sxs(drawF[i].t), y = sys(cumNext[i]);
+      if (i === 0) ctxs.moveTo(x, y); else ctxs.lineTo(x, y);
+    }
+    for (let i = drawF.length - 1; i >= 0; i--) ctxs.lineTo(sxs(drawF[i].t), sys(cumPrev[i]));
+    ctxs.closePath(); ctxs.fill();
+    ctxs.strokeStyle = "#ffffff"; ctxs.lineWidth = 0.9; ctxs.stroke();
+    for (let i = 0; i < drawF.length; i++) cumPrev[i] = cumNext[i];
+  }
+  ctxs.strokeStyle = "#0f172a"; ctxs.lineWidth = 2.7;
+  ctxs.beginPath();
+  for (let i = 0; i < drawF.length; i++) {
+    const x = sxs(drawF[i].t), y = sys(drawF[i].court_blep);
+    if (i === 0) ctxs.moveTo(x, y); else ctxs.lineTo(x, y);
+  }
+  ctxs.stroke();
+
+  if (hasShot && D.shot_t < tMax - 0.05) {
+    const sxShot = sxs(D.shot_t);
+    ctxs.fillStyle = "rgba(148,163,184,0.13)";
+    ctxs.fillRect(sxShot, pt, Ws - pr - sxShot, Hs - pb - pt);
+    ctxs.save(); ctxs.setLineDash([4, 3]); ctxs.strokeStyle = "#ea580c"; ctxs.lineWidth = 1.5;
+    ctxs.beginPath(); ctxs.moveTo(sxShot, pt); ctxs.lineTo(sxShot, Hs - pb); ctxs.stroke(); ctxs.restore();
+    ctxs.fillStyle = "#ea580c"; ctxs.fillRect(sxShot - 16, pt, 32, 13);
+    ctxs.fillStyle = "#ffffff"; ctxs.font = "800 9px 'Avenir Next', sans-serif"; ctxs.textAlign = "center";
+    ctxs.fillText("SHOT", sxShot, pt + 9.5);
+  }
+
+  // Live cursor line
+  const cx = sxs(f.t);
+  ctxs.strokeStyle = "#2563eb"; ctxs.lineWidth = 2.0;
+  ctxs.beginPath(); ctxs.moveTo(cx, pt); ctxs.lineTo(cx, Hs - pb); ctxs.stroke();
+  if (!f.inFlight) {
+    ctxs.fillStyle = "#2563eb"; ctxs.strokeStyle = "#ffffff"; ctxs.lineWidth = 1.8;
+    ctxs.beginPath(); ctxs.arc(cx, sys(f.court_blep), 4.6, 0, Math.PI * 2); ctxs.fill(); ctxs.stroke();
+  }
+}
+
+function renderScorecard(D, f) {
+  const bhSlot = (f.bh_idx >= 0 && f.bh_idx < f.off_slots.length) ? f.off_slots[f.bh_idx] : -1;
+  const rows = [];
+  for (let k = 0; k < 5; k++) {
+    const nm = (D.players && D.players[k]) || `P${k + 1}`;
+    const ep = Number(f.p_xpts[k] || 0);
+    const wt = Number(f.p_areas[k] || 0);
+    const contrib = Number(f.p_shares[k] || 0);
+    rows.push({ k, nm, ep, wt, contrib, isBh: k === bhSlot && !f.inFlight });
+  }
+  rows.sort((a, b) => b.contrib - a.contrib);
+  const body = rows.map((p) => {
+    const wPct = Math.max(4, Math.min(100, (p.ep / 1.9) * 100));
+    const col = P5_COLORS[p.k % 5];
+    return `<div class="p5-row ${p.isBh ? "bh" : ""}">
+      <div style="font-weight:700;"><span class="p5-swatch" style="background:${col}"></span>${esc(p.nm)}${p.isBh ? ' <span class="tag-pill" style="font-size:9px;padding:0 5px;">BALL</span>' : ""}</div>
+      <div><span class="p5-bar-bg"><span class="p5-bar-fill" style="width:${wPct.toFixed(0)}%;background:${col}"></span></span></div>
+      <div style="text-align:right;font-weight:700;">${p.ep.toFixed(2)}</div>
+      <div style="text-align:right;color:var(--subtle);font-weight:600;">× ${p.wt.toFixed(0)}%</div>
+      <div style="text-align:right;font-weight:800;">= ${p.contrib.toFixed(2)}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("pe-p5").innerHTML = `
+    <div class="p5-row hdr"><div>5-Player Live Scorecard</div><div>Ind. EP</div><div style="text-align:right;">EP</div><div style="text-align:right;">P(Next)</div><div style="text-align:right;">Contrib</div></div>
+    ${body}
+    <div class="p5-row tot"><div>Team EP Total</div><div></div><div></div><div style="text-align:right;color:var(--subtle);">100%</div><div style="text-align:right;color:var(--accent);">${f.court_blep.toFixed(2)}</div></div>
+  `;
+}
+
+function renderVizAt(t) {
+  const D = peState.D;
+  if (!D || !D.frames || !D.frames.length) return;
+  peState.curT = Math.max(0, Math.min(peState.tMax, t));
+  const f = interpState(D, peState.curT);
+  drawCourt(D, f);
+  drawStack(D, f);
+  renderScorecard(D, f);
+  document.getElementById("pe-slider").value = String(Math.round((peState.curT / Math.max(peState.tMax, 0.01)) * 1000));
+  document.getElementById("court-meta").textContent = `t = ${peState.curT.toFixed(1)}s · SC ${f.sc > 0 ? f.sc.toFixed(1) : "--"}`;
+  document.getElementById("stack-meta").textContent = `Team EP ${f.court_blep.toFixed(2)}${f.inFlight ? " (Shot Flight)" : ""}`;
+  document.getElementById("pe-readout").textContent = `${peState.curT.toFixed(1)}s / ${peState.tMax.toFixed(1)}s · Team EP ${f.court_blep.toFixed(2)}`;
+}
+
+async function loadAndRenderPlay(cid, updateHash = false, autoplay = false) {
+  const data = window.EP_LEADERBOARDS;
+  const meta = data && data.timelines ? data.timelines[cid] : null;
+  if (!meta) return;
+  stopPlayTimer();
+  peState.currentCid = cid;
+  const seq = ++peState.loadSeq;
+  if (updateHash) history.replaceState(null, "", `#play=${encodeURIComponent(cid)}`);
+
+  const ctxBar = document.getElementById("pe-ctx-bar");
+  if (peState.lbCtx) {
+    const c = peState.lbCtx;
+    document.getElementById("pe-ctx-text").innerHTML = `Opened from <strong>${esc(c.metricLabel)}</strong>${c.entity ? ` · <strong>${esc(c.entity)}</strong>` : ""}: ${esc(c.desc)} (${esc(c.res)}) · <strong>${esc(c.scoreLbl)}: ${esc(c.score)}</strong>`;
+    ctxBar.classList.add("show");
+  } else {
+    ctxBar.classList.remove("show");
+  }
+
+  const tagText = meta.tags && meta.tags.length ? meta.tags.join(" · ") : "Half-Court Possession";
+  document.getElementById("pe-title").textContent = `${meta.off} vs. ${meta.def} · Q${meta.q} ${meta.clk}`;
+  document.getElementById("pe-sub").textContent = `${tagText}${meta.sh ? ` · Shooter: ${meta.sh}` : ""} · ${meta.pts} pts (${meta.out}) · Peak Team EP ${meta.peak.toFixed(2)}`;
+
+  const loadEl = document.getElementById("pe-loading");
+  if (!window.EP_PLAY_CACHE[meta.g]) {
+    loadEl.textContent = `Loading interactive tracking replay bundle for Game ${meta.g}...`;
+    loadEl.classList.add("show");
+  }
+  try {
+    const bundle = await loadGameBundle(meta.g);
+    if (seq !== peState.loadSeq) return;
+    loadEl.classList.remove("show");
+    const payload = bundle[cid];
+    if (!payload || !payload.frames || !payload.frames.length) {
+      loadEl.textContent = `Tracking replay unavailable for ${cid} (possession did not meet minimum frontcourt frames).`;
+      loadEl.classList.add("show");
+      return;
+    }
+    peState.D = payload;
+    peState.G_FULL = b64ToBytes(payload.grid_full_b64);
+    peState.OWN = b64ToBytes(payload.owner_b64);
+    peState.tMax = Math.max(0.1, payload.frames[payload.frames.length - 1].t);
+    peState.curT = 0.0;
+    renderVizAt(0.0);
+    if (autoplay) startPlayLoop();
+  } catch (err) {
+    if (seq !== peState.loadSeq) return;
+    loadEl.textContent = `Could not load tracking bundle for Game ${meta.g}: ${err.message}`;
+    loadEl.classList.add("show");
+  }
+}
+
+function initPlayExplorer() {
+  const data = window.EP_LEADERBOARDS;
+  if (!data || !data.timelines) return;
+
+  const peGame = document.getElementById("pe-game");
+  for (const g of data.games) {
+    const o = document.createElement("option");
+    o.value = String(g.game_id);
+    o.textContent = `${g.label} (${g.game_id})`;
+    peGame.appendChild(o);
+  }
+  const peTeam = document.getElementById("pe-team");
+  for (const t of data.teams) {
+    const o = document.createElement("option");
+    o.value = t;
+    o.textContent = t;
+    peTeam.appendChild(o);
+  }
+
+  const entries = Object.entries(data.timelines).map(([cid, tl]) => ({
+    cid, g: tl.g, q: tl.q, clk: tl.clk, off: tl.off, def: tl.def,
+    pts: tl.pts, out: tl.out, made: tl.made, is3: tl.is3, sh: tl.sh, tags: tl.tags || [], peak: Number(tl.peak || 0),
+  }));
+  entries.sort((a, b) => (a.g - b.g) || (a.q - b.q) || (clkToSec(b.clk) - clkToSec(a.clk)));
+  peState.allPlays = entries;
+  peState.featuredCid = (data.featured_cid && data.timelines[data.featured_cid]) ? data.featured_cid : (entries[0] ? entries[0].cid : null);
+  const playLbl = `${entries.length.toLocaleString()} Plays`;
+  document.getElementById("badge-play-count").textContent = playLbl;
+  const barCnt = document.getElementById("bar-play-count");
+  if (barCnt) barCnt.textContent = `All ${playLbl}`;
+
+  const applyFilters = (keepCid = null, autoplay = false) => {
+    const gv = peGame.value, tv = peTeam.value, pv = document.getElementById("pe-type").value;
+    let list = peState.allPlays;
+    if (gv !== "all") list = list.filter((e) => String(e.g) === gv);
+    if (tv !== "all") list = list.filter((e) => e.off === tv);
+    if (pv === "made3") list = list.filter((e) => e.made === true && e.is3 === true);
+    else if (pv === "made2") list = list.filter((e) => e.made === true && e.is3 === false);
+    else if (pv !== "all") list = list.filter((e) => e.tags.includes(pv));
+
+    peState.filtered = list;
+    const sel = document.getElementById("pe-select");
+    document.getElementById("pe-select-lbl").textContent = `Select Play (${list.length.toLocaleString()} matching)`;
+    sel.innerHTML = list.map((e) => {
+      const tLbl = e.tags.length ? e.tags.slice(0, 2).join("/") : "Half-Court";
+      const star = e.cid === peState.featuredCid ? "★ " : "";
+      return `<option value="${esc(e.cid)}">${star}Q${e.q} ${esc(e.clk)} · ${esc(shortTeam(e.off))} vs. ${esc(shortTeam(e.def))} · ${esc(tLbl)} · ${e.pts} pts (Peak ${e.peak.toFixed(2)})</option>`;
+    }).join("");
+    if (keepCid && list.some((e) => e.cid === keepCid)) {
+      sel.value = keepCid;
+      loadAndRenderPlay(keepCid, false, autoplay);
+    } else if (list.length) {
+      sel.value = list[0].cid;
+      loadAndRenderPlay(list[0].cid, false, autoplay);
+    } else {
+      stopPlayTimer();
+      peState.currentCid = null;
+      peState.D = null;
+      document.getElementById("pe-title").textContent = "No matching plays";
+      document.getElementById("pe-sub").textContent = "Try broadening the Game, Offense, or Play Filter selection.";
+      const loadEl = document.getElementById("pe-loading");
+      loadEl.textContent = "No plays match the current filters.";
+      loadEl.classList.add("show");
+    }
+  };
+
+  peGame.addEventListener("change", () => { peState.lbCtx = null; applyFilters(null, true); });
+  peTeam.addEventListener("change", () => { peState.lbCtx = null; applyFilters(null, true); });
+  document.getElementById("pe-type").addEventListener("change", () => { peState.lbCtx = null; applyFilters(null, true); });
+  document.getElementById("pe-select").addEventListener("change", (ev) => { peState.lbCtx = null; loadAndRenderPlay(ev.target.value, true, true); });
+  document.getElementById("pe-prev").addEventListener("click", () => {
+    const idx = peState.filtered.findIndex((e) => e.cid === peState.currentCid);
+    if (idx > 0) { peState.lbCtx = null; const cid = peState.filtered[idx - 1].cid; document.getElementById("pe-select").value = cid; loadAndRenderPlay(cid, true, true); }
+  });
+  document.getElementById("pe-next").addEventListener("click", () => {
+    const idx = peState.filtered.findIndex((e) => e.cid === peState.currentCid);
+    if (idx >= 0 && idx + 1 < peState.filtered.length) { peState.lbCtx = null; const cid = peState.filtered[idx + 1].cid; document.getElementById("pe-select").value = cid; loadAndRenderPlay(cid, true, true); }
+  });
+  document.getElementById("pe-featured-btn").addEventListener("click", () => {
+    if (!peState.featuredCid) return;
+    peState.lbCtx = null; peGame.value = "all"; peTeam.value = "all"; document.getElementById("pe-type").value = "all";
+    applyFilters(peState.featuredCid, true);
+    history.replaceState(null, "", `#play=${encodeURIComponent(peState.featuredCid)}`);
+  });
+  document.getElementById("pe-back-lb").addEventListener("click", () => activateTab("leaderboards"));
+  document.getElementById("pe-play-btn").addEventListener("click", () => { if (peState.playing) stopPlayTimer(); else startPlayLoop(); });
+  document.getElementById("pe-slider").addEventListener("input", (ev) => {
+    stopPlayTimer();
+    const frac = (parseInt(ev.target.value, 10) || 0) / 1000;
+    renderVizAt(frac * peState.tMax);
+  });
+  document.querySelectorAll(".spd-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      peState.speed = parseFloat(btn.dataset.spd) || 1.0;
+      document.querySelectorAll(".spd-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+  document.getElementById("tog-autoplay").addEventListener("change", (ev) => {
+    peState.autoNext = ev.target.checked;
+    if (peState.autoNext && !peState.playing) {
+      if (peState.curT >= peState.tMax - 0.02) advanceNextPlay();
+      else startPlayLoop();
+    }
+  });
+  document.getElementById("tog-voronoi").addEventListener("change", (ev) => { peState.showVoronoi = ev.target.checked; renderVizAt(peState.curT); });
+  document.getElementById("tog-passes").addEventListener("change", (ev) => { peState.showPasses = ev.target.checked; renderVizAt(peState.curT); });
+  document.getElementById("tog-arrows").addEventListener("change", (ev) => { peState.showArrows = ev.target.checked; renderVizAt(peState.curT); });
+
+  const stackEl = document.getElementById("stack");
+  stackEl.addEventListener("click", (ev) => {
+    stopPlayTimer();
+    const rect = stackEl.getBoundingClientRect();
+    const relX = ((ev.clientX - rect.left) / rect.width) * stackEl.width;
+    const pl = 40, pr = 14;
+    const frac = Math.max(0, Math.min(1, (relX - pl) / (stackEl.width - pl - pr)));
+    renderVizAt(frac * peState.tMax);
+  });
+
+  peState.applyFilters = applyFilters;
+  applyFilters(peState.featuredCid, true);
+}
+
+function openPlayInExplorer(cid, ctx = null, updateHash = true) {
+  const data = window.EP_LEADERBOARDS;
+  if (!data || !data.timelines || !data.timelines[cid]) return;
+  peState.lbCtx = ctx;
+  document.getElementById("pe-game").value = "all";
+  document.getElementById("pe-team").value = "all";
+  document.getElementById("pe-type").value = "all";
+  if (peState.applyFilters) peState.applyFilters(cid, true);
+  else loadAndRenderPlay(cid, false, true);
+  activateTab("plays", false);
+  if (updateHash) history.replaceState(null, "", `#play=${encodeURIComponent(cid)}`);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function downloadCSV() {
+  const m = METRICS.find((x) => x.id === state.metricId);
+  const cols = state.lastCols || m.cols;
+  if (!state.lastRows.length) return;
+  const header = ["rank", ...cols.map((c) => c.lbl)];
+  const lines = [header.join(",")];
+  state.lastRows.forEach((r, i) => {
+    const vals = [i + 1, ...cols.map((c) => {
+      const v = r[c.k];
+      const s = v == null ? "" : String(v);
+      return s.includes(",") ? `"${s.replace(/"/g, '""')}"` : s;
+    })];
+    lines.push(vals.join(","));
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ep_${m.id}.csv`;
+  a.click();
+}
+
+function handleHashNavigation() {
+  const h = (location.hash || "").replace(/^#/, "");
+  if (h.startsWith("play=")) {
+    const cid = decodeURIComponent(h.slice(5));
+    if (window.EP_LEADERBOARDS && window.EP_LEADERBOARDS.timelines && window.EP_LEADERBOARDS.timelines[cid]) {
+      openPlayInExplorer(cid, null, false);
+      return;
+    }
+  }
+  if (h === "walkthrough") { activateTab("plays", false); return; }
+  if (VALID_TABS.has(h)) activateTab(h, false);
+}
+
+initLeaderboards();
+initPlayExplorer();
+handleHashNavigation();
+window.addEventListener("hashchange", handleHashNavigation);
+</script>
+</body>
+</html>
